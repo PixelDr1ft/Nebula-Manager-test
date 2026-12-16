@@ -1,0 +1,32 @@
+# Environments & Secrets (NEVER commit tokens or API keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local Databases, Backups & Runtime State
+*.sqlite3
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+*.bak
+dashboard_heartbeat.json
+
+# Python Cache & Test Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+qa_reports/
+logs/
+transcripts/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
