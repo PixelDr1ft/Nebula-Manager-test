@@ -1,0 +1,3426 @@
+{
+  "source_file": "bot.py",
+  "counts": {
+    "total_commands": 236,
+    "prefix": 114,
+    "hybrid": 98,
+    "slash": 24,
+    "events": 5,
+    "ui_views_and_modals": 29,
+    "background_tasks": 8,
+    "sqlite_tables": 69
+  },
+  "commands": [
+    {
+      "name": "addy",
+      "callback": "addy",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udcb0 Litecoin",
+      "default_permission": "use_application_commands",
+      "description": "Show your or another member's saved Litecoin address.",
+      "lineno": 2439
+    },
+    {
+      "name": "afk",
+      "callback": "afk",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "reason"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Set your AFK status.",
+      "lineno": 2600
+    },
+    {
+      "name": "ai",
+      "callback": "ai_assistant",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "question"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Ask the configured AI assistant a question.",
+      "lineno": 12310
+    },
+    {
+      "name": "aioff",
+      "callback": "ai_off",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "target"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "administrator",
+      "description": "Main Owner: disable AI server-wide, or in a specific #channel / channel ID / category ID.",
+      "lineno": 12049
+    },
+    {
+      "name": "aion",
+      "callback": "ai_on",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "target"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "administrator",
+      "description": "Main Owner: enable the AI assistant for the server or a specific channel/category.",
+      "lineno": 11967
+    },
+    {
+      "name": "aistatus",
+      "callback": "ai_status",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Show the current AI assistant status, active model, and disabled channels/categories.",
+      "lineno": 12106
+    },
+    {
+      "name": "auditclear",
+      "callback": "auditclear",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "confirmation"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "administrator",
+      "description": "Main Owner: permanently clear audit history after confirmation.",
+      "lineno": 6995
+    },
+    {
+      "name": "auditlog",
+      "callback": "auditlog",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "filter_text"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "view_audit_log",
+      "description": "View Nebula's permanent audit history.",
+      "lineno": 6878
+    },
+    {
+      "name": "auditsearch",
+      "callback": "auditsearch",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "query"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "view_audit_log",
+      "description": "Search permanent audit history.",
+      "lineno": 6918
+    },
+    {
+      "name": "autoreset",
+      "callback": "autoreset",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel",
+        "interval"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_channels",
+      "description": "Schedule recurring resets for a text channel.",
+      "lineno": 6236
+    },
+    {
+      "name": "autoresetoff",
+      "callback": "autoresetoff",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel_id"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Disable scheduled resets for a channel.",
+      "lineno": 6249
+    },
+    {
+      "name": "avatar",
+      "callback": "avatar",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show a member's profile picture.",
+      "lineno": 2573
+    },
+    {
+      "name": "bal",
+      "callback": "bal",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "target"
+      ],
+      "category": "\ud83d\udcb0 Litecoin",
+      "default_permission": "use_application_commands",
+      "description": "Show a saved member wallet or a public Litecoin address balance.",
+      "lineno": 2485
+    },
+    {
+      "name": "banner",
+      "callback": "banner",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show a member's server banner or profile banner.",
+      "lineno": 2185
+    },
+    {
+      "name": "bans",
+      "callback": "bans",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "ban_members",
+      "description": "List current server bans.",
+      "lineno": 6086
+    },
+    {
+      "name": "boosts",
+      "callback": "boosts",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show server boost information.",
+      "lineno": 6520
+    },
+    {
+      "name": "botinfo",
+      "callback": "botinfo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Show bot information and uptime details.",
+      "lineno": 2545
+    },
+    {
+      "name": "calc",
+      "callback": "calculator",
+      "type": "hybrid",
+      "aliases": [
+        "calculator"
+      ],
+      "params": [
+        "expression"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Calculate a mathematical expression.",
+      "lineno": 2703
+    },
+    {
+      "name": "cancelclose",
+      "callback": "cancel_close",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Cancel a ticket's pending closing countdown.",
+      "lineno": 9472
+    },
+    {
+      "name": "cancelreminder",
+      "callback": "cancel_reminder",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "reminder_id"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Cancel one of your reminders.",
+      "lineno": 6807
+    },
+    {
+      "name": "channelinfo",
+      "callback": "channelinfo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Show information about this channel.",
+      "lineno": 2585
+    },
+    {
+      "name": "close",
+      "callback": "close",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Start closing this ticket after a 5-second cancellation window.",
+      "lineno": 9452
+    },
+    {
+      "name": "cmndstats",
+      "callback": "commandstats",
+      "type": "hybrid",
+      "aliases": [
+        "cmdstats",
+        "commandstats"
+      ],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show command usage statistics for this server or a member.",
+      "lineno": 6461
+    },
+    {
+      "name": "commandlock",
+      "callback": "commandlock",
+      "type": "hybrid",
+      "aliases": [
+        "cmdlock",
+        "cmndlock"
+      ],
+      "params": [
+        "command_name"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Lock a command for regular members in this server.",
+      "lineno": 6297
+    },
+    {
+      "name": "commandunlock",
+      "callback": "commandunlock",
+      "type": "hybrid",
+      "aliases": [
+        "cmdunlock",
+        "cmndunlock"
+      ],
+      "params": [
+        "command_name"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Unlock a command in this server.",
+      "lineno": 6334
+    },
+    {
+      "name": "cs",
+      "callback": "cs",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Clear saved deleted-message history for this server.",
+      "lineno": 6709
+    },
+    {
+      "name": "customer",
+      "callback": "customer_profile",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Show a customer's shop profile and order summary.",
+      "lineno": 5494
+    },
+    {
+      "name": "demo",
+      "callback": "demo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Remove a member\u2019s highest manageable role, or remove a specific role.",
+      "lineno": 6111
+    },
+    {
+      "name": "editsnipe",
+      "callback": "editsnipe",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Show the previous content of the latest edited message.",
+      "lineno": 6765
+    },
+    {
+      "name": "embed",
+      "callback": "embed",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_messages",
+      "description": "Send a purple embed containing your message.",
+      "lineno": 5550
+    },
+    {
+      "name": "exchangepanel",
+      "callback": "exchangepanel",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Post a separate Crypto and INR exchange panel.",
+      "lineno": 8972
+    },
+    {
+      "name": "fill",
+      "callback": "fill",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "target_role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Toggle eligible roles up to the selected role for a member.",
+      "lineno": 1308
+    },
+    {
+      "name": "gedit",
+      "callback": "giveaway_edit",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "giveaway_id",
+        "duration",
+        "winners",
+        "prize"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Edit an active giveaway's prize, end time, and winner count.",
+      "lineno": 6016
+    },
+    {
+      "name": "gend",
+      "callback": "gend",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "giveaway_id"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "End an active giveaway early.",
+      "lineno": 5998
+    },
+    {
+      "name": "glist",
+      "callback": "glist",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "List active giveaways in this server.",
+      "lineno": 6067
+    },
+    {
+      "name": "greroll",
+      "callback": "greroll",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "giveaway_id"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Select replacement winner(s) for an ended giveaway.",
+      "lineno": 6048
+    },
+    {
+      "name": "gstart",
+      "callback": "gstart",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "duration",
+        "winners",
+        "prize"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Start a giveaway with button entry.",
+      "lineno": 5961
+    },
+    {
+      "name": "guess",
+      "callback": "guess_number",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "guess_input"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Guess a number or test a range (example: 1-20).",
+      "lineno": 13156
+    },
+    {
+      "name": "guesshint",
+      "callback": "guess_hint",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Give a hint for the active number game.",
+      "lineno": 13271
+    },
+    {
+      "name": "guessleaderboard",
+      "callback": "guess_leaderboard",
+      "type": "hybrid",
+      "aliases": [
+        "guesslb"
+      ],
+      "params": [],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Show the all-time number game leaderboard.",
+      "lineno": 13335
+    },
+    {
+      "name": "guessstart",
+      "callback": "guess_start",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "minimum",
+        "maximum"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Start a number guessing game in this channel.",
+      "lineno": 13102
+    },
+    {
+      "name": "guessstop",
+      "callback": "guess_stop",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Stop the active number game in this channel.",
+      "lineno": 13288
+    },
+    {
+      "name": "help",
+      "callback": "help",
+      "type": "hybrid",
+      "aliases": [
+        "commands"
+      ],
+      "params": [
+        "category"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show paginated Nebula Manager command help or find commands in plain English.",
+      "lineno": 4688
+    },
+    {
+      "name": "history",
+      "callback": "history",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "view_audit_log",
+      "description": "Show recent message history for a member.",
+      "lineno": 6815
+    },
+    {
+      "name": "lock",
+      "callback": "lock",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "manage_channels",
+      "description": "Prevent members from sending messages in this channel.",
+      "lineno": 1257
+    },
+    {
+      "name": "ltcprice",
+      "callback": "ltc_price",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcb0 Litecoin",
+      "default_permission": "use_application_commands",
+      "description": "Show the current Litecoin price in USD and INR.",
+      "lineno": 2514
+    },
+    {
+      "name": "middleman",
+      "callback": "middleman",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Post a Middleman ticket panel.",
+      "lineno": 9048
+    },
+    {
+      "name": "modstats",
+      "callback": "mod_stats",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show a moderator's successful moderation command statistics.",
+      "lineno": 10308
+    },
+    {
+      "name": "muted",
+      "callback": "muted",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "moderate_members",
+      "description": "List members with active timeouts.",
+      "lineno": 6096
+    },
+    {
+      "name": "mybal",
+      "callback": "mybal",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcb0 Litecoin",
+      "default_permission": "use_application_commands",
+      "description": "Show your Litecoin wallet value and balance.",
+      "lineno": 2477
+    },
+    {
+      "name": "myorders",
+      "callback": "my_orders",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Show your shop order history.",
+      "lineno": 4133
+    },
+    {
+      "name": "nick",
+      "callback": "nick",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "nickname"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "manage_nicknames",
+      "description": "Change a member's server nickname.",
+      "lineno": 1403
+    },
+    {
+      "name": "nuke",
+      "callback": "nuke",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "manage_channels",
+      "description": "Recreate a text channel and post a refresh notice.",
+      "lineno": 6258
+    },
+    {
+      "name": "order",
+      "callback": "order",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Open your private shop order panel.",
+      "lineno": 3835
+    },
+    {
+      "name": "orderdone",
+      "callback": "order_done",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "order_id"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_channels",
+      "description": "Mark a shop order as completed and offer a follow-up ticket.",
+      "lineno": 5458
+    },
+    {
+      "name": "orderlist",
+      "callback": "order_list",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "List recent shop orders.",
+      "lineno": 4064
+    },
+    {
+      "name": "orderstats",
+      "callback": "order_stats",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Show shop order statistics.",
+      "lineno": 4105
+    },
+    {
+      "name": "orderstatus",
+      "callback": "order_status",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "order_id",
+        "status"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_channels",
+      "description": "Update a shop order status.",
+      "lineno": 4079
+    },
+    {
+      "name": "panel",
+      "callback": "panel",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Post the full Nebula Shop ticket panel.",
+      "lineno": 8961
+    },
+    {
+      "name": "panelbs",
+      "callback": "panelbs",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Post a Buy and Sell ticket panel.",
+      "lineno": 9042
+    },
+    {
+      "name": "paymentadd",
+      "callback": "payment_add",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "order_id",
+        "amount",
+        "currency",
+        "method",
+        "reference"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Record a payment against an order.",
+      "lineno": 4204
+    },
+    {
+      "name": "ping",
+      "callback": "ping",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Check the bot's response latency.",
+      "lineno": 2540
+    },
+    {
+      "name": "poll",
+      "callback": "poll",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "duration",
+        "poll_content"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Create a numbered poll with one vote per member.",
+      "lineno": 3121
+    },
+    {
+      "name": "promo",
+      "callback": "promo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Promote a member using the configured role rules.",
+      "lineno": 6146
+    },
+    {
+      "name": "purge",
+      "callback": "purge",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "amount"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "manage_messages",
+      "description": "Delete a specified number of recent messages.",
+      "lineno": 1103
+    },
+    {
+      "name": "remind",
+      "callback": "remind",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "duration",
+        "message"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Create a personal reminder.",
+      "lineno": 6785
+    },
+    {
+      "name": "reminders",
+      "callback": "reminders_list",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "List your active reminders.",
+      "lineno": 6794
+    },
+    {
+      "name": "removerole",
+      "callback": "removerole",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Remove a role from a member.",
+      "lineno": 1297
+    },
+    {
+      "name": "restock",
+      "callback": "restock",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "details"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Announce that a shop product is back in stock.",
+      "lineno": 3767
+    },
+    {
+      "name": "role",
+      "callback": "role",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Add or remove a role from a member.",
+      "lineno": 1280
+    },
+    {
+      "name": "roleinfo",
+      "callback": "roleinfo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show information about a server role.",
+      "lineno": 2580
+    },
+    {
+      "name": "rolemsg",
+      "callback": "rolemsg",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Set or view the higher-rank role-change warning.",
+      "lineno": 1919
+    },
+    {
+      "name": "roles",
+      "callback": "roles",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "List all server roles.",
+      "lineno": 2175
+    },
+    {
+      "name": "rr",
+      "callback": "reaction_role_setup",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel",
+        "message_id",
+        "emoji",
+        "role"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "manage_roles",
+      "description": "Create a reaction-role mapping for a message.",
+      "lineno": 12358
+    },
+    {
+      "name": "say",
+      "callback": "say",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_messages",
+      "description": "Make the bot send a message.",
+      "lineno": 2007
+    },
+    {
+      "name": "serverinfo",
+      "callback": "serverinfo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show information about this server.",
+      "lineno": 2550
+    },
+    {
+      "name": "setaddy",
+      "callback": "set_addy",
+      "type": "hybrid",
+      "aliases": [
+        "setaddress"
+      ],
+      "params": [
+        "address"
+      ],
+      "category": "\ud83d\udcb0 Litecoin",
+      "default_permission": "use_application_commands",
+      "description": "Save or update your Litecoin address.",
+      "lineno": 2424
+    },
+    {
+      "name": "slowmode",
+      "callback": "slowmode",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "seconds"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "manage_channels",
+      "description": "Set the message slowmode for this channel.",
+      "lineno": 1173
+    },
+    {
+      "name": "snipe",
+      "callback": "snipe",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "index"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show a deleted message by its position; 1 is the newest.",
+      "lineno": 6675
+    },
+    {
+      "name": "stats",
+      "callback": "stats",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show server or bot statistics.",
+      "lineno": 6286
+    },
+    {
+      "name": "steal",
+      "callback": "steal",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "emoji"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "manage_emojis_and_stickers",
+      "description": "Add a custom emoji from a message or direct emoji mention to this server.",
+      "lineno": 2199
+    },
+    {
+      "name": "sticky",
+      "callback": "sticky",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_messages",
+      "description": "Set a sticky message in this channel.",
+      "lineno": 2611
+    },
+    {
+      "name": "stupid",
+      "callback": "stupid",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "use_application_commands",
+      "description": "Set or view the higher-rank moderation warning.",
+      "lineno": 1890
+    },
+    {
+      "name": "suggest",
+      "callback": "suggest",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "suggestion"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Post a suggestion in the channel where you use the command.",
+      "lineno": 2805
+    },
+    {
+      "name": "suggestchannel",
+      "callback": "suggest_channel",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Set the server suggestion channel.",
+      "lineno": 2725
+    },
+    {
+      "name": "supportpanel",
+      "callback": "support_panel",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Post a Support ticket panel.",
+      "lineno": 9054
+    },
+    {
+      "name": "sync",
+      "callback": "sync_commands",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "manage_guild",
+      "description": "Sync registered slash commands to this server.",
+      "lineno": 5601
+    },
+    {
+      "name": "tempban",
+      "callback": "tempban",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "user_id",
+        "duration",
+        "reason"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "ban_members",
+      "description": "Temporarily ban a user for the selected duration.",
+      "lineno": 5903
+    },
+    {
+      "name": "temprole",
+      "callback": "temprole",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member",
+        "role",
+        "duration"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Give a member a role temporarily.",
+      "lineno": 5917
+    },
+    {
+      "name": "temproles",
+      "callback": "temproles",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "List a member's active temporary roles.",
+      "lineno": 5943
+    },
+    {
+      "name": "ticketclaim",
+      "callback": "ticket_claim_command",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Claim the current ticket.",
+      "lineno": 7284
+    },
+    {
+      "name": "ticketpanel",
+      "callback": "ticketpanel",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "Post the full Nebula Shop ticket panel.",
+      "lineno": 8967
+    },
+    {
+      "name": "ticketunclaim",
+      "callback": "ticket_unclaim_command",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Release your claim on the current ticket.",
+      "lineno": 7307
+    },
+    {
+      "name": "transcript",
+      "callback": "ticket_transcript",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Generate readable HTML and TXT transcripts of this ticket without closing it.",
+      "lineno": 9493
+    },
+    {
+      "name": "unlock",
+      "callback": "unlock",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "manage_channels",
+      "description": "Allow members to send messages in this channel.",
+      "lineno": 1262
+    },
+    {
+      "name": "unsticky",
+      "callback": "unsticky",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_messages",
+      "description": "Remove the sticky message from this channel.",
+      "lineno": 2642
+    },
+    {
+      "name": "uptime",
+      "callback": "uptime",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Show how long the bot has been online.",
+      "lineno": 2591
+    },
+    {
+      "name": "userinfo",
+      "callback": "userinfo",
+      "type": "hybrid",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Show information about a server member.",
+      "lineno": 2557
+    },
+    {
+      "name": "add",
+      "callback": "ticket_add",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Add a member to the current ticket.",
+      "lineno": 9399
+    },
+    {
+      "name": "alert",
+      "callback": "ticket_alert",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_channels",
+      "description": "Remind the ticket creator in the ticket and by DM.",
+      "lineno": 8635
+    },
+    {
+      "name": "alertlog",
+      "callback": "ticket_alert_log",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "manage_channels",
+      "description": "View reminder history for the current ticket.",
+      "lineno": 8699
+    },
+    {
+      "name": "alertstats",
+      "callback": "ticket_alert_stats",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "manage_channels",
+      "description": "Show reminder response statistics for the current ticket.",
+      "lineno": 8741
+    },
+    {
+      "name": "an",
+      "callback": "an",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "mention_everyone",
+      "description": "Announce: ping @everyone and send your message.",
+      "lineno": 2125
+    },
+    {
+      "name": "anai",
+      "callback": "anai",
+      "type": "prefix",
+      "aliases": [
+        "announceai"
+      ],
+      "params": [
+        "prompt"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "mention_everyone",
+      "description": "Use AI to write and post an @everyone announcement.",
+      "lineno": 2140
+    },
+    {
+      "name": "auditai",
+      "callback": "auditai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "question"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "view_audit_log",
+      "description": "Ask AI to summarize or analyze recent permanent audit history.",
+      "lineno": 6949
+    },
+    {
+      "name": "autoreact",
+      "callback": "autoreact",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Automatically react when a configured user is mentioned or a word appears; ignore replies directly to that user.",
+      "lineno": 10088
+    },
+    {
+      "name": "autoresponder",
+      "callback": "autoresponder",
+      "type": "prefix",
+      "aliases": [
+        "ar"
+      ],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Manage automatic text replies.",
+      "lineno": 10007
+    },
+    {
+      "name": "autorole",
+      "callback": "autorole",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Set or disable the automatic role for new members.",
+      "lineno": 10204
+    },
+    {
+      "name": "ban",
+      "callback": "ban",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "reason"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "ban_members",
+      "description": "Ban a member from this server.",
+      "lineno": 910
+    },
+    {
+      "name": "blacklist",
+      "callback": "shop_blacklist_add",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "reason"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Add a customer to the shop blacklist.",
+      "lineno": 4154
+    },
+    {
+      "name": "blacklistcheck",
+      "callback": "shop_blacklist_check",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Check whether a member is shop-blacklisted.",
+      "lineno": 4179
+    },
+    {
+      "name": "botconfig",
+      "callback": "bot_config_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Show configured Nebula Manager channels and settings.",
+      "lineno": 3945
+    },
+    {
+      "name": "botstatus",
+      "callback": "bot_status_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Check bot, database and gateway health.",
+      "lineno": 3960
+    },
+    {
+      "name": "brandname",
+      "callback": "brandname",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "name"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9666
+    },
+    {
+      "name": "commandroles",
+      "callback": "commandroles",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "command_name"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1591
+    },
+    {
+      "name": "deafen",
+      "callback": "deafen",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "deafen_members",
+      "description": "",
+      "lineno": 1419
+    },
+    {
+      "name": "dmorderstatus",
+      "callback": "order_dm_status",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Check your order DM preference.",
+      "lineno": 4027
+    },
+    {
+      "name": "embedai",
+      "callback": "embedai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "prompt"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "manage_messages",
+      "description": "Use AI to write and send a polished purple embed anonymously.",
+      "lineno": 5562
+    },
+    {
+      "name": "footertext",
+      "callback": "footertext",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "text_value"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9675
+    },
+    {
+      "name": "forceon",
+      "callback": "force_on_commands",
+      "type": "prefix",
+      "aliases": [
+        "botstart"
+      ],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "administrator",
+      "description": "",
+      "lineno": 14399
+    },
+    {
+      "name": "forcestop",
+      "callback": "force_stop_commands",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "administrator",
+      "description": "",
+      "lineno": 14389
+    },
+    {
+      "name": "guessdaily",
+      "callback": "guess_daily",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Show today's number game leaderboard.",
+      "lineno": 13341
+    },
+    {
+      "name": "hide",
+      "callback": "hide",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 1267
+    },
+    {
+      "name": "hold",
+      "callback": "ticket_hold",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Place the current ticket on hold and get notified when the creator replies.",
+      "lineno": 8602
+    },
+    {
+      "name": "kick",
+      "callback": "kick",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "reason"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "kick_members",
+      "description": "Remove a member from this server.",
+      "lineno": 920
+    },
+    {
+      "name": "lockdown",
+      "callback": "lockdown",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "Lock every text channel in this server.",
+      "lineno": 1203
+    },
+    {
+      "name": "modchannel",
+      "callback": "mod_channel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "manage_guild",
+      "description": "Set the channel for ban, kick and mute logs.",
+      "lineno": 886
+    },
+    {
+      "name": "modlog",
+      "callback": "modlog",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9684
+    },
+    {
+      "name": "munvac",
+      "callback": "munvac",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "moderate_members",
+      "description": "",
+      "lineno": 1820
+    },
+    {
+      "name": "mute",
+      "callback": "mute_member",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "duration",
+        "reason"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "moderate_members",
+      "description": "Timeout a member for a specified duration.",
+      "lineno": 1023
+    },
+    {
+      "name": "mvac",
+      "callback": "mvac",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "moderate_members",
+      "description": "",
+      "lineno": 1743
+    },
+    {
+      "name": "ordercancel",
+      "callback": "order_cancel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "order_id",
+        "reason"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_channels",
+      "description": "Cancel a shop order.",
+      "lineno": 5101
+    },
+    {
+      "name": "orderfeedback",
+      "callback": "order_feedback_view",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "order_id"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "View private order feedback; staff only.",
+      "lineno": 4049
+    },
+    {
+      "name": "orderinfo",
+      "callback": "order_info",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "order_id"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_channels",
+      "description": "View a shop order's full details.",
+      "lineno": 5067
+    },
+    {
+      "name": "orderpanel",
+      "callback": "order_panel_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Post the public customer order panel in this channel.",
+      "lineno": 3899
+    },
+    {
+      "name": "ordersearch",
+      "callback": "order_search",
+      "type": "prefix",
+      "aliases": [
+        "orderhistory"
+      ],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Search a customer\u2019s order history.",
+      "lineno": 5540
+    },
+    {
+      "name": "panelbanner",
+      "callback": "panelbanner",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "image_url"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9640
+    },
+    {
+      "name": "panelcolour",
+      "callback": "panelcolour",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "colour"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9620
+    },
+    {
+      "name": "panelconfig",
+      "callback": "panelconfig",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9633
+    },
+    {
+      "name": "paymenthistory",
+      "callback": "payment_history",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "order_id"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_channels",
+      "description": "Show payment records for an order.",
+      "lineno": 4229
+    },
+    {
+      "name": "paymentremove",
+      "callback": "payment_remove",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "payment_id",
+        "reason"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Remove an incorrect payment record.",
+      "lineno": 4247
+    },
+    {
+      "name": "perm",
+      "callback": "perm",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "command_name",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1444
+    },
+    {
+      "name": "permall",
+      "callback": "permall",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "action",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1509
+    },
+    {
+      "name": "permcheck",
+      "callback": "permcheck",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "command_name",
+        "member"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1477
+    },
+    {
+      "name": "permclear",
+      "callback": "permclear",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "command_name"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1492
+    },
+    {
+      "name": "permlist",
+      "callback": "permlist",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1462
+    },
+    {
+      "name": "permreset",
+      "callback": "permreset",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1500
+    },
+    {
+      "name": "permsfor",
+      "callback": "permsfor",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "List the bot commands a role is allowed to use.",
+      "lineno": 6157
+    },
+    {
+      "name": "pollai",
+      "callback": "pollai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "notes"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Use AI to turn rough notes into a live numbered poll.",
+      "lineno": 3138
+    },
+    {
+      "name": "prefix",
+      "callback": "prefix",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "new_prefix"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9655
+    },
+    {
+      "name": "promolimit",
+      "callback": "promo_rules_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "first",
+        "second"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "use_application_commands",
+      "description": "Configure a promotion limit: $promolimit @promoter_role @maximum_role.",
+      "lineno": 3986
+    },
+    {
+      "name": "promolist",
+      "callback": "promo_list_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "use_application_commands",
+      "description": "List configured promotion rules.",
+      "lineno": 3998
+    },
+    {
+      "name": "purgeuser",
+      "callback": "purgeuser",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "amount"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_messages",
+      "description": "",
+      "lineno": 1141
+    },
+    {
+      "name": "rc",
+      "callback": "reaction_check",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "arguments"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Check who reacted to a message. Use $rc, $rc @member, $rc <message link/ID>, or $rc @member <message link/ID>.",
+      "lineno": 12516
+    },
+    {
+      "name": "remove",
+      "callback": "ticket_remove",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Remove a member from the current ticket.",
+      "lineno": 9412
+    },
+    {
+      "name": "resetnick",
+      "callback": "resetnick",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_nicknames",
+      "description": "",
+      "lineno": 1411
+    },
+    {
+      "name": "restockai",
+      "callback": "restockai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "details"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_messages",
+      "description": "Use AI to format rough notes into a restock announcement and post it.",
+      "lineno": 3787
+    },
+    {
+      "name": "restockchannel",
+      "callback": "restock_channel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Set the channel used for restock announcements.",
+      "lineno": 3675
+    },
+    {
+      "name": "restockrole",
+      "callback": "restock_role",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Set or disable the role pinged in restock announcements.",
+      "lineno": 3688
+    },
+    {
+      "name": "roleaccess",
+      "callback": "roleaccess",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "Show a role's Discord permissions and allowed bot commands.",
+      "lineno": 1576
+    },
+    {
+      "name": "rolechannel",
+      "callback": "role_channel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "manage_guild",
+      "description": "Set the channel for promo and demo logs.",
+      "lineno": 897
+    },
+    {
+      "name": "rolecommands",
+      "callback": "rolecommands",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1564
+    },
+    {
+      "name": "rolecompare",
+      "callback": "rolecompare",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role1",
+        "role2"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1604
+    },
+    {
+      "name": "roleperms",
+      "callback": "roleperms",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1530
+    },
+    {
+      "name": "sayai",
+      "callback": "sayai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "prompt"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "manage_messages",
+      "description": "Use AI to write and send a polished message anonymously.",
+      "lineno": 2017
+    },
+    {
+      "name": "setlogchannel",
+      "callback": "set_log_channel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "kind",
+        "channel"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Set a log channel: moderation, roles, tickets, or errors.",
+      "lineno": 3973
+    },
+    {
+      "name": "setorderpriority",
+      "callback": "set_order_priority",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "order_id",
+        "priority"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Set an order priority: $setorderpriority <order_id> <Urgent|High|Normal>.",
+      "lineno": 4035
+    },
+    {
+      "name": "shophealthai",
+      "callback": "shophealthai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Generate an AI executive health report for Nebula Shop orders, tickets, and restocks.",
+      "lineno": 12153
+    },
+    {
+      "name": "slowmodeoff",
+      "callback": "slowmodeoff",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 1182
+    },
+    {
+      "name": "softban",
+      "callback": "softban",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member",
+        "reason"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "ban_members",
+      "description": "Ban and immediately unban a member to remove recent messages.",
+      "lineno": 930
+    },
+    {
+      "name": "spam",
+      "callback": "spam",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "count",
+        "message"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "administrator",
+      "description": "Bot: repeat a message in this channel.",
+      "lineno": 2059
+    },
+    {
+      "name": "spamstop",
+      "callback": "spamstop",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Bot: stop the active spam run in this channel.",
+      "lineno": 2107
+    },
+    {
+      "name": "staffcompare",
+      "callback": "staff_compare",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "first",
+        "second"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Compare two ticket staff members: `$staffcompare @member1 @member2`.",
+      "lineno": 8896
+    },
+    {
+      "name": "staffhistory",
+      "callback": "staff_history",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show recent ticket activity for a staff member: `$staffhistory @member`.",
+      "lineno": 8910
+    },
+    {
+      "name": "staffleaderboard",
+      "callback": "staff_leaderboard",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show the staff performance leaderboard.",
+      "lineno": 8847
+    },
+    {
+      "name": "staffperformance",
+      "callback": "staff_performance",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "action"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "View staff performance or enable/disable tracking: `$staffperformance [on/off]`.",
+      "lineno": 8770
+    },
+    {
+      "name": "staffreport",
+      "callback": "staff_report",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "period"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show staff performance for a period: `$staffreport weekly/monthly/all`.",
+      "lineno": 8870
+    },
+    {
+      "name": "staffstats",
+      "callback": "staff_stats",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udcca Logging & Analytics",
+      "default_permission": "use_application_commands",
+      "description": "Show performance for a staff member: `$staffstats @member`.",
+      "lineno": 8828
+    },
+    {
+      "name": "startdmorder",
+      "callback": "start_order_dms",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Resume order-related DMs from Nebula Manager.",
+      "lineno": 4019
+    },
+    {
+      "name": "stopdmorder",
+      "callback": "stop_order_dms",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "use_application_commands",
+      "description": "Stop all order-related DMs from Nebula Manager.",
+      "lineno": 4011
+    },
+    {
+      "name": "suggestai",
+      "callback": "suggestai",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "suggestion"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Use AI to format and structure your suggestion before posting it.",
+      "lineno": 2815
+    },
+    {
+      "name": "ticketai",
+      "callback": "ticketai",
+      "type": "prefix",
+      "aliases": [
+        "summaryai"
+      ],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Generate an AI staff summary of the current open ticket without closing it.",
+      "lineno": 9558
+    },
+    {
+      "name": "ticketcategory",
+      "callback": "ticketcategory",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "kind",
+        "category"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "Configure a category for one ticket type: $ticketcategory <buy|sell|middleman|support|order|exchange> <category ID|name|reset>",
+      "lineno": 9176
+    },
+    {
+      "name": "ticketclaimrole",
+      "callback": "ticketclaimrole",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 9365
+    },
+    {
+      "name": "ticketconfig",
+      "callback": "ticket_config_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Show the current ticket configuration.",
+      "lineno": 3921
+    },
+    {
+      "name": "ticketlimit",
+      "callback": "ticket_limit",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "amount"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "Set the maximum number of open tickets per member.",
+      "lineno": 8570
+    },
+    {
+      "name": "ticketlimitoff",
+      "callback": "ticket_limit_off",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "Allow unlimited open tickets per member.",
+      "lineno": 8592
+    },
+    {
+      "name": "ticketlock",
+      "callback": "ticketlock",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 9374
+    },
+    {
+      "name": "ticketlog",
+      "callback": "ticket_log",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "Set the channel for HTML and TXT ticket transcripts.",
+      "lineno": 8559
+    },
+    {
+      "name": "ticketpingrole",
+      "callback": "ticketpingrole",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "args"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Manage ticket ping roles: $ticketpingrole <all|mm|support|buy|sell|order|exchange> <add|remove> @role",
+      "lineno": 9290
+    },
+    {
+      "name": "ticketrename",
+      "callback": "ticket_rename",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "name"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Rename the current ticket channel.",
+      "lineno": 9387
+    },
+    {
+      "name": "ticketstats",
+      "callback": "ticket_stats_command",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "Show ticket activity for this server.",
+      "lineno": 7259
+    },
+    {
+      "name": "ticketviewrole",
+      "callback": "ticketviewrole",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 9356
+    },
+    {
+      "name": "ticketwelcome",
+      "callback": "ticketwelcome",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 9277
+    },
+    {
+      "name": "transfer",
+      "callback": "transfer",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 9426
+    },
+    {
+      "name": "ttt",
+      "callback": "ttt",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "player1",
+        "player2"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Play Tic Tac Toe: $ttt | $ttt @member | $ttt @player1 @player2",
+      "lineno": 14014
+    },
+    {
+      "name": "tttmode",
+      "callback": "tttmode",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "mode"
+      ],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "administrator",
+      "description": "Enable or disable Tic Tac Toe: $tttmode on/off",
+      "lineno": 13966
+    },
+    {
+      "name": "tttp",
+      "callback": "tttpanel",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\ud83c\udfae Games & Community",
+      "default_permission": "use_application_commands",
+      "description": "Send a public Tic Tac Toe panel for two members to join.",
+      "lineno": 14006
+    },
+    {
+      "name": "ultraimmune",
+      "callback": "ultraimmune",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "action",
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 6167
+    },
+    {
+      "name": "unban",
+      "callback": "unban",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "user_id",
+        "reason"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "ban_members",
+      "description": "Remove a ban using the user's Discord ID.",
+      "lineno": 940
+    },
+    {
+      "name": "unblacklist",
+      "callback": "shop_blacklist_remove",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\uded2 Shop & Orders",
+      "default_permission": "manage_guild",
+      "description": "Remove a customer from the shop blacklist.",
+      "lineno": 4169
+    },
+    {
+      "name": "undeafen",
+      "callback": "undeafen",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "deafen_members",
+      "description": "",
+      "lineno": 1427
+    },
+    {
+      "name": "unhide",
+      "callback": "unhide",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 1272
+    },
+    {
+      "name": "unlockdown",
+      "callback": "undo_lockdown",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "Restore permissions saved by the latest lockdown.",
+      "lineno": 1231
+    },
+    {
+      "name": "unmute",
+      "callback": "unmute_member",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "member"
+      ],
+      "category": "\ud83d\udee1\ufe0f Moderation",
+      "default_permission": "moderate_members",
+      "description": "Remove a member's active timeout.",
+      "lineno": 1035
+    },
+    {
+      "name": "unperm",
+      "callback": "unperm",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "command_name",
+        "role"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "manage_guild",
+      "description": "",
+      "lineno": 1454
+    },
+    {
+      "name": "unvac",
+      "callback": "unvacation",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 1684
+    },
+    {
+      "name": "vac",
+      "callback": "vacation",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 1624
+    },
+    {
+      "name": "welcome",
+      "callback": "welcome",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "channel",
+        "message"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "manage_guild",
+      "description": "Configure the Nebula Shop welcome system.",
+      "lineno": 9694
+    },
+    {
+      "name": "welcomeconfig",
+      "callback": "welcomeconfig",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Show the current welcome configuration (legacy alias).",
+      "lineno": 9869
+    },
+    {
+      "name": "welcomeoff",
+      "callback": "welcomeoff",
+      "type": "prefix",
+      "aliases": [],
+      "params": [],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Disable automatic welcome messages (legacy alias).",
+      "lineno": 9857
+    },
+    {
+      "name": "welcometext",
+      "callback": "welcometext",
+      "type": "prefix",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "\u2699\ufe0f Automation & Setup",
+      "default_permission": "use_application_commands",
+      "description": "Change the text shown above the welcome card (legacy alias).",
+      "lineno": 9863
+    },
+    {
+      "name": "add",
+      "callback": "filter_add",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "entry"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 6193
+    },
+    {
+      "name": "add",
+      "callback": "commandalias_add",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "alias",
+        "target_command"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Create a shortcut for an existing prefix command.",
+      "lineno": 6380
+    },
+    {
+      "name": "add",
+      "callback": "autoresponder_add",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "content"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 10020
+    },
+    {
+      "name": "add",
+      "callback": "autoreact_add",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "content"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 10107
+    },
+    {
+      "name": "addexact",
+      "callback": "autoresponder_add_exact",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "content"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 10038
+    },
+    {
+      "name": "banner",
+      "callback": "welcome_banner",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "style"
+      ],
+      "category": "\ud83d\udee0\ufe0f Utility & Info",
+      "default_permission": "use_application_commands",
+      "description": "Choose the welcome-card branding style from 1 to 6.",
+      "lineno": 9786
+    },
+    {
+      "name": "clear",
+      "callback": "commandalias_clear",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Remove all custom command shortcuts from this server.",
+      "lineno": 6451
+    },
+    {
+      "name": "clear",
+      "callback": "autoresponder_clear",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 10079
+    },
+    {
+      "name": "clear",
+      "callback": "autoreact_clear",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 10195
+    },
+    {
+      "name": "list",
+      "callback": "filter_list",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 6223
+    },
+    {
+      "name": "list",
+      "callback": "commandalias_list",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "List this server's custom command shortcuts.",
+      "lineno": 6418
+    },
+    {
+      "name": "list",
+      "callback": "autoresponder_list",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 10065
+    },
+    {
+      "name": "list",
+      "callback": "autoreact_list",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "",
+      "lineno": 10171
+    },
+    {
+      "name": "message",
+      "callback": "welcome_message",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "message"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Change the personalized text shown in the welcome message. Supports {member} and {server}.",
+      "lineno": 9773
+    },
+    {
+      "name": "off",
+      "callback": "welcome_off",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Disable automatic welcome messages without clearing saved settings.",
+      "lineno": 9736
+    },
+    {
+      "name": "on",
+      "callback": "welcome_on",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Enable automatic welcome messages in the configured welcome channel.",
+      "lineno": 9723
+    },
+    {
+      "name": "preview",
+      "callback": "welcome_preview",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Preview the current welcome embed and personalized welcome image without changing settings.",
+      "lineno": 9800
+    },
+    {
+      "name": "remove",
+      "callback": "filter_remove",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "entry"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 6209
+    },
+    {
+      "name": "remove",
+      "callback": "commandalias_remove",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "alias"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "Remove one custom command shortcut.",
+      "lineno": 6438
+    },
+    {
+      "name": "remove",
+      "callback": "autoresponder_remove",
+      "type": "slash",
+      "aliases": [
+        "delete"
+      ],
+      "params": [
+        "trigger"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 10056
+    },
+    {
+      "name": "remove",
+      "callback": "autoreact_remove",
+      "type": "slash",
+      "aliases": [
+        "delete"
+      ],
+      "params": [
+        "trigger"
+      ],
+      "category": "\ud83c\udf9f\ufe0f Tickets",
+      "default_permission": "manage_channels",
+      "description": "",
+      "lineno": 10151
+    },
+    {
+      "name": "role",
+      "callback": "welcome_role",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "role"
+      ],
+      "category": "\ud83d\udc51 Roles & Perms",
+      "default_permission": "manage_roles",
+      "description": "Set the role automatically assigned to new members.",
+      "lineno": 9759
+    },
+    {
+      "name": "set",
+      "callback": "welcome_set",
+      "type": "slash",
+      "aliases": [],
+      "params": [
+        "channel"
+      ],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Set the channel where new-member welcome messages are sent.",
+      "lineno": 9746
+    },
+    {
+      "name": "settings",
+      "callback": "welcome_settings",
+      "type": "slash",
+      "aliases": [],
+      "params": [],
+      "category": "Uncategorized",
+      "default_permission": "use_application_commands",
+      "description": "Show the current welcome status, channel, automatic role, branding and message.",
+      "lineno": 9835
+    }
+  ],
+  "events": [
+    {
+      "name": "on_message",
+      "lineno": 12609
+    },
+    {
+      "name": "on_raw_reaction_add",
+      "lineno": 12980
+    },
+    {
+      "name": "on_raw_reaction_remove",
+      "lineno": 13009
+    },
+    {
+      "name": "on_ready",
+      "lineno": 14093
+    },
+    {
+      "name": "on_command_error",
+      "lineno": 14192
+    }
+  ],
+  "ui_views_and_modals": [
+    {
+      "class_name": "LTCWalletView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 2395,
+      "components": [
+        {
+          "method": "refresh_wallet",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "NumberedPollView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 2844,
+      "components": []
+    },
+    {
+      "class_name": "OrderStaffActionView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 3244,
+      "components": []
+    },
+    {
+      "class_name": "OrderTransferSelectView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 3424,
+      "components": []
+    },
+    {
+      "class_name": "OrderTransferDecisionView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 3468,
+      "components": []
+    },
+    {
+      "class_name": "OrderDetailsModal",
+      "bases": [
+        "discord.ui.Modal"
+      ],
+      "lineno": 3525,
+      "components": []
+    },
+    {
+      "class_name": "OrderPanelView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 3633,
+      "components": [
+        {
+          "method": "place_order",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "NebulaPublicOrderPanel",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 3863,
+      "components": [
+        {
+          "method": "place",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "history",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "support",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "HelpCommandSearchModal",
+      "bases": [
+        "discord.ui.Modal"
+      ],
+      "lineno": 4286,
+      "components": []
+    },
+    {
+      "class_name": "HelpCommandSelectView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 4351,
+      "components": []
+    },
+    {
+      "class_name": "LegacyEmbedPager",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 4467,
+      "components": [
+        {
+          "method": "previous",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "next",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "HelpPager",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 4510,
+      "components": []
+    },
+    {
+      "class_name": "OrderFollowupPingStaffView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 5108,
+      "components": []
+    },
+    {
+      "class_name": "OrderFollowupView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 5142,
+      "components": []
+    },
+    {
+      "class_name": "GiveawayView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 5677,
+      "components": [
+        {
+          "method": "enter",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicketRequestModal",
+      "bases": [
+        "discord.ui.Modal"
+      ],
+      "lineno": 7410,
+      "components": []
+    },
+    {
+      "class_name": "TicketPanelView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 7509,
+      "components": []
+    },
+    {
+      "class_name": "ExchangeDirectionView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 7525,
+      "components": []
+    },
+    {
+      "class_name": "MiddlemanTraderSelectView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 7589,
+      "components": []
+    },
+    {
+      "class_name": "TicketAddMemberView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 7864,
+      "components": []
+    },
+    {
+      "class_name": "TicketRenameModal",
+      "bases": [
+        "discord.ui.Modal"
+      ],
+      "lineno": 7870,
+      "components": []
+    },
+    {
+      "class_name": "TicketControlView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 7898,
+      "components": [
+        {
+          "method": "claim",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "ping_staff",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "add_member",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "rename",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "close",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicketCloseCountdownView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 8278,
+      "components": [
+        {
+          "method": "cancel_button",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicketInactivityView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 8522,
+      "components": []
+    },
+    {
+      "class_name": "ReactionCheckView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 12378,
+      "components": [
+        {
+          "method": "previous_button",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "next_button",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicTacToeView",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 13473,
+      "components": []
+    },
+    {
+      "class_name": "TicTacToeDrawResponse",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 13820,
+      "components": [
+        {
+          "method": "accept",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "decline",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicTacToeLobby",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 13848,
+      "components": [
+        {
+          "method": "join_game",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    },
+    {
+      "class_name": "TicTacToeChallenge",
+      "bases": [
+        "discord.ui.View"
+      ],
+      "lineno": 13897,
+      "components": [
+        {
+          "method": "accept",
+          "decorator": "discord.ui.button"
+        },
+        {
+          "method": "decline",
+          "decorator": "discord.ui.button"
+        }
+      ]
+    }
+  ],
+  "background_tasks": [
+    "_prewarm_gemini_models(",
+    "autoreset_worker(",
+    "close_after_duration(",
+    "dashboard_heartbeat_worker(",
+    "delayed_hint(",
+    "runner(",
+    "self._turn_timeout(self.turn",
+    "ticket_inactivity_worker("
+  ],
+  "sqlite_tables": [
+    "action_log_channels",
+    "active_polls",
+    "afk_status",
+    "ai_disabled_targets",
+    "ai_settings",
+    "autoreactors",
+    "autoresets",
+    "autoresponders",
+    "blocked_terms",
+    "bot_log_channels",
+    "command_roles",
+    "command_usage_stats",
+    "custom_command_aliases",
+    "edited_message_cache",
+    "giveaway_entries",
+    "giveaways",
+    "guild_settings",
+    "litecoin_addresses",
+    "lockdown_snapshots",
+    "locked_commands",
+    "mass_vacation_snapshots",
+    "moderator_action_stats",
+    "nebula_audit_events",
+    "number_guess_cooldowns",
+    "number_guess_daily",
+    "number_guess_games",
+    "number_guess_points",
+    "number_guess_scores",
+    "number_guess_wins",
+    "order_dm_preferences",
+    "order_feedback",
+    "order_ticket_staff",
+    "order_transfers",
+    "poll_votes",
+    "reaction_roles",
+    "reminders",
+    "restock_history",
+    "restock_role_settings",
+    "restock_settings",
+    "role_messages",
+    "shop_blacklist",
+    "shop_inventory",
+    "shop_orders",
+    "shop_payments",
+    "shop_promo_rules",
+    "sticky_messages",
+    "stupid_messages",
+    "suggestion_settings",
+    "tempbans",
+    "temporary_roles",
+    "ticket_activity",
+    "ticket_alert_history",
+    "ticket_banners",
+    "ticket_config",
+    "ticket_feedback",
+    "ticket_hold",
+    "ticket_kind_categories",
+    "ticket_ping_cooldowns",
+    "ticket_ping_roles",
+    "ticket_settings",
+    "ticket_staff_activity",
+    "ticket_staff_performance_events",
+    "ticket_staff_performance_settings",
+    "tickets",
+    "ttt_player_stats",
+    "ttt_settings",
+    "ultraimmune_roles",
+    "vacation_snapshots",
+    "welcome_preferences"
+  ]
+}
