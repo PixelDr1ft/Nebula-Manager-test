@@ -1,0 +1,299 @@
+# Nebula Manager — Phase 4 QA Baseline Audit
+
+- **Source:** `bot.py`
+- **Total Commands:** 236 (114 prefix, 98 hybrid, 24 slash)
+- **Event Handlers:** 5
+- **UI Views & Modals:** 29
+- **Background Tasks:** 8
+- **SQLite Tables:** 69
+
+## Events
+- `on_message` (line 12609)
+- `on_raw_reaction_add` (line 12980)
+- `on_raw_reaction_remove` (line 13009)
+- `on_ready` (line 14093)
+- `on_command_error` (line 14192)
+
+## Background Tasks
+- `_prewarm_gemini_models(`
+- `autoreset_worker(`
+- `close_after_duration(`
+- `dashboard_heartbeat_worker(`
+- `delayed_hint(`
+- `runner(`
+- `self._turn_timeout(self.turn`
+- `ticket_inactivity_worker(`
+
+## UI Views & Modals
+- `LTCWalletView` (discord.ui.View, line 2395)
+- `NumberedPollView` (discord.ui.View, line 2844)
+- `OrderStaffActionView` (discord.ui.View, line 3244)
+- `OrderTransferSelectView` (discord.ui.View, line 3424)
+- `OrderTransferDecisionView` (discord.ui.View, line 3468)
+- `OrderDetailsModal` (discord.ui.Modal, line 3525)
+- `OrderPanelView` (discord.ui.View, line 3633)
+- `NebulaPublicOrderPanel` (discord.ui.View, line 3863)
+- `HelpCommandSearchModal` (discord.ui.Modal, line 4286)
+- `HelpCommandSelectView` (discord.ui.View, line 4351)
+- `LegacyEmbedPager` (discord.ui.View, line 4467)
+- `HelpPager` (discord.ui.View, line 4510)
+- `OrderFollowupPingStaffView` (discord.ui.View, line 5108)
+- `OrderFollowupView` (discord.ui.View, line 5142)
+- `GiveawayView` (discord.ui.View, line 5677)
+- `TicketRequestModal` (discord.ui.Modal, line 7410)
+- `TicketPanelView` (discord.ui.View, line 7509)
+- `ExchangeDirectionView` (discord.ui.View, line 7525)
+- `MiddlemanTraderSelectView` (discord.ui.View, line 7589)
+- `TicketAddMemberView` (discord.ui.View, line 7864)
+- `TicketRenameModal` (discord.ui.Modal, line 7870)
+- `TicketControlView` (discord.ui.View, line 7898)
+- `TicketCloseCountdownView` (discord.ui.View, line 8278)
+- `TicketInactivityView` (discord.ui.View, line 8522)
+- `ReactionCheckView` (discord.ui.View, line 12378)
+- `TicTacToeView` (discord.ui.View, line 13473)
+- `TicTacToeDrawResponse` (discord.ui.View, line 13820)
+- `TicTacToeLobby` (discord.ui.View, line 13848)
+- `TicTacToeChallenge` (discord.ui.View, line 13897)
+
+## SQLite Tables
+`action_log_channels`, `active_polls`, `afk_status`, `ai_disabled_targets`, `ai_settings`, `autoreactors`, `autoresets`, `autoresponders`, `blocked_terms`, `bot_log_channels`, `command_roles`, `command_usage_stats`, `custom_command_aliases`, `edited_message_cache`, `giveaway_entries`, `giveaways`, `guild_settings`, `litecoin_addresses`, `lockdown_snapshots`, `locked_commands`, `mass_vacation_snapshots`, `moderator_action_stats`, `nebula_audit_events`, `number_guess_cooldowns`, `number_guess_daily`, `number_guess_games`, `number_guess_points`, `number_guess_scores`, `number_guess_wins`, `order_dm_preferences`, `order_feedback`, `order_ticket_staff`, `order_transfers`, `poll_votes`, `reaction_roles`, `reminders`, `restock_history`, `restock_role_settings`, `restock_settings`, `role_messages`, `shop_blacklist`, `shop_inventory`, `shop_orders`, `shop_payments`, `shop_promo_rules`, `sticky_messages`, `stupid_messages`, `suggestion_settings`, `tempbans`, `temporary_roles`, `ticket_activity`, `ticket_alert_history`, `ticket_banners`, `ticket_config`, `ticket_feedback`, `ticket_hold`, `ticket_kind_categories`, `ticket_ping_cooldowns`, `ticket_ping_roles`, `ticket_settings`, `ticket_staff_activity`, `ticket_staff_performance_events`, `ticket_staff_performance_settings`, `tickets`, `ttt_player_stats`, `ttt_settings`, `ultraimmune_roles`, `vacation_snapshots`, `welcome_preferences`
+
+## Command Inventory (236)
+| Name | Type | Aliases | Params | Permission | Category |
+|---|---|---|---|---|---|
+| `addy` | hybrid | - | member | `use_application_commands` | 💰 Litecoin |
+| `afk` | hybrid | - | reason | `use_application_commands` | Uncategorized |
+| `ai` | hybrid | - | question | `use_application_commands` | 🎮 Games & Community |
+| `aioff` | hybrid | - | target | `administrator` | ⚙️ Automation & Setup |
+| `aion` | hybrid | - | target | `administrator` | ⚙️ Automation & Setup |
+| `aistatus` | hybrid | - | - | `manage_guild` | ⚙️ Automation & Setup |
+| `auditclear` | hybrid | - | confirmation | `administrator` | 📊 Logging & Analytics |
+| `auditlog` | hybrid | - | filter_text | `view_audit_log` | 📊 Logging & Analytics |
+| `auditsearch` | hybrid | - | query | `view_audit_log` | 📊 Logging & Analytics |
+| `autoreset` | hybrid | - | channel, interval | `manage_channels` | ⚙️ Automation & Setup |
+| `autoresetoff` | hybrid | - | channel_id | `use_application_commands` | Uncategorized |
+| `avatar` | hybrid | - | member | `use_application_commands` | 🛠️ Utility & Info |
+| `bal` | hybrid | - | target | `use_application_commands` | 💰 Litecoin |
+| `banner` | hybrid | - | member | `use_application_commands` | 🛠️ Utility & Info |
+| `bans` | hybrid | - | - | `ban_members` | 🛡️ Moderation |
+| `boosts` | hybrid | - | - | `use_application_commands` | 📊 Logging & Analytics |
+| `botinfo` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `calc` | hybrid | calculator | expression | `use_application_commands` | Uncategorized |
+| `cancelclose` | hybrid | - | - | `manage_channels` | 🎟️ Tickets |
+| `cancelreminder` | hybrid | - | reminder_id | `use_application_commands` | Uncategorized |
+| `channelinfo` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `close` | hybrid | - | - | `manage_channels` | 🎟️ Tickets |
+| `cmndstats` | hybrid | cmdstats, commandstats | member | `use_application_commands` | 📊 Logging & Analytics |
+| `commandlock` | hybrid | cmdlock, cmndlock | command_name | `manage_guild` | ⚙️ Automation & Setup |
+| `commandunlock` | hybrid | cmdunlock, cmndunlock | command_name | `manage_guild` | ⚙️ Automation & Setup |
+| `cs` | hybrid | - | - | `use_application_commands` | 🛠️ Utility & Info |
+| `customer` | hybrid | - | member | `use_application_commands` | 🛒 Shop & Orders |
+| `demo` | hybrid | - | member, role | `manage_roles` | 👑 Roles & Perms |
+| `editsnipe` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `embed` | hybrid | - | message | `manage_messages` | Uncategorized |
+| `exchangepanel` | hybrid | - | - | `manage_guild` | 🛒 Shop & Orders |
+| `fill` | hybrid | - | member, target_role | `manage_roles` | 👑 Roles & Perms |
+| `gedit` | hybrid | - | giveaway_id, duration, winners, prize | `use_application_commands` | Uncategorized |
+| `gend` | hybrid | - | giveaway_id | `use_application_commands` | Uncategorized |
+| `glist` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `greroll` | hybrid | - | giveaway_id | `use_application_commands` | Uncategorized |
+| `gstart` | hybrid | - | duration, winners, prize | `use_application_commands` | Uncategorized |
+| `guess` | hybrid | - | guess_input | `use_application_commands` | 🎮 Games & Community |
+| `guesshint` | hybrid | - | - | `use_application_commands` | 🎮 Games & Community |
+| `guessleaderboard` | hybrid | guesslb | - | `use_application_commands` | 🎮 Games & Community |
+| `guessstart` | hybrid | - | minimum, maximum | `use_application_commands` | 🎮 Games & Community |
+| `guessstop` | hybrid | - | - | `use_application_commands` | 🎮 Games & Community |
+| `help` | hybrid | commands | category | `use_application_commands` | 🛠️ Utility & Info |
+| `history` | hybrid | - | member | `view_audit_log` | 🛠️ Utility & Info |
+| `lock` | hybrid | - | - | `manage_channels` | 🛡️ Moderation |
+| `ltcprice` | hybrid | - | - | `use_application_commands` | 💰 Litecoin |
+| `middleman` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `modstats` | hybrid | - | member | `use_application_commands` | 📊 Logging & Analytics |
+| `muted` | hybrid | - | - | `moderate_members` | 🛡️ Moderation |
+| `mybal` | hybrid | - | - | `use_application_commands` | 💰 Litecoin |
+| `myorders` | hybrid | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `nick` | hybrid | - | member, nickname | `manage_nicknames` | 🛠️ Utility & Info |
+| `nuke` | hybrid | - | channel | `manage_channels` | 🛡️ Moderation |
+| `order` | hybrid | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `orderdone` | hybrid | - | order_id | `manage_channels` | 🛒 Shop & Orders |
+| `orderlist` | hybrid | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `orderstats` | hybrid | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `orderstatus` | hybrid | - | order_id, status | `manage_channels` | 🛒 Shop & Orders |
+| `panel` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `panelbs` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `paymentadd` | hybrid | - | order_id, amount, currency, method, reference | `manage_guild` | 🛒 Shop & Orders |
+| `ping` | hybrid | - | - | `use_application_commands` | 🛠️ Utility & Info |
+| `poll` | hybrid | - | duration, poll_content | `use_application_commands` | 🎮 Games & Community |
+| `promo` | hybrid | - | member, role | `manage_roles` | 👑 Roles & Perms |
+| `purge` | hybrid | - | amount | `manage_messages` | 🛡️ Moderation |
+| `remind` | hybrid | - | duration, message | `use_application_commands` | ⚙️ Automation & Setup |
+| `reminders` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `removerole` | hybrid | - | member, role | `manage_roles` | 👑 Roles & Perms |
+| `restock` | hybrid | - | details | `manage_guild` | 🛒 Shop & Orders |
+| `role` | hybrid | - | member, role | `manage_roles` | 👑 Roles & Perms |
+| `roleinfo` | hybrid | - | role | `use_application_commands` | 🛠️ Utility & Info |
+| `rolemsg` | hybrid | - | message | `use_application_commands` | Uncategorized |
+| `roles` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `rr` | hybrid | - | channel, message_id, emoji, role | `manage_roles` | 🎮 Games & Community |
+| `say` | hybrid | - | message | `manage_messages` | Uncategorized |
+| `serverinfo` | hybrid | - | - | `use_application_commands` | 🛠️ Utility & Info |
+| `setaddy` | hybrid | setaddress | address | `use_application_commands` | 💰 Litecoin |
+| `slowmode` | hybrid | - | seconds | `manage_channels` | 🛡️ Moderation |
+| `snipe` | hybrid | - | index | `use_application_commands` | 🛠️ Utility & Info |
+| `stats` | hybrid | - | - | `use_application_commands` | 📊 Logging & Analytics |
+| `steal` | hybrid | - | emoji | `manage_emojis_and_stickers` | 🛠️ Utility & Info |
+| `sticky` | hybrid | - | message | `manage_messages` | ⚙️ Automation & Setup |
+| `stupid` | hybrid | - | message | `use_application_commands` | 🛡️ Moderation |
+| `suggest` | hybrid | - | suggestion | `use_application_commands` | 🎮 Games & Community |
+| `suggestchannel` | hybrid | - | channel | `use_application_commands` | 🎮 Games & Community |
+| `supportpanel` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `sync` | hybrid | - | - | `manage_guild` | 🛠️ Utility & Info |
+| `tempban` | hybrid | - | user_id, duration, reason | `ban_members` | 🛡️ Moderation |
+| `temprole` | hybrid | - | member, role, duration | `use_application_commands` | Uncategorized |
+| `temproles` | hybrid | - | member | `use_application_commands` | Uncategorized |
+| `ticketclaim` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `ticketpanel` | hybrid | - | - | `manage_guild` | 🎟️ Tickets |
+| `ticketunclaim` | hybrid | - | - | `use_application_commands` | 🎟️ Tickets |
+| `transcript` | hybrid | - | channel | `manage_channels` | 🎟️ Tickets |
+| `unlock` | hybrid | - | - | `manage_channels` | 🛡️ Moderation |
+| `unsticky` | hybrid | - | - | `manage_messages` | ⚙️ Automation & Setup |
+| `uptime` | hybrid | - | - | `use_application_commands` | Uncategorized |
+| `userinfo` | hybrid | - | member | `use_application_commands` | 🛠️ Utility & Info |
+| `add` | prefix | - | member | `manage_channels` | 🎟️ Tickets |
+| `alert` | prefix | - | message | `manage_channels` | Uncategorized |
+| `alertlog` | prefix | - | - | `manage_channels` | 📊 Logging & Analytics |
+| `alertstats` | prefix | - | - | `manage_channels` | 📊 Logging & Analytics |
+| `an` | prefix | - | message | `mention_everyone` | 🎮 Games & Community |
+| `anai` | prefix | announceai | prompt | `mention_everyone` | 🎮 Games & Community |
+| `auditai` | prefix | - | question | `view_audit_log` | 📊 Logging & Analytics |
+| `autoreact` | prefix | - | - | `manage_guild` | ⚙️ Automation & Setup |
+| `autoresponder` | prefix | ar | - | `manage_guild` | ⚙️ Automation & Setup |
+| `autorole` | prefix | - | role | `manage_guild` | ⚙️ Automation & Setup |
+| `ban` | prefix | - | member, reason | `ban_members` | 🛡️ Moderation |
+| `blacklist` | prefix | - | member, reason | `manage_guild` | 🛒 Shop & Orders |
+| `blacklistcheck` | prefix | - | member | `use_application_commands` | 🛒 Shop & Orders |
+| `botconfig` | prefix | - | - | `use_application_commands` | ⚙️ Automation & Setup |
+| `botstatus` | prefix | - | - | `use_application_commands` | ⚙️ Automation & Setup |
+| `brandname` | prefix | - | name | `use_application_commands` | ⚙️ Automation & Setup |
+| `commandroles` | prefix | - | command_name | `manage_guild` | Uncategorized |
+| `deafen` | prefix | - | member | `deafen_members` | Uncategorized |
+| `dmorderstatus` | prefix | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `embedai` | prefix | - | prompt | `manage_messages` | 🎮 Games & Community |
+| `footertext` | prefix | - | text_value | `use_application_commands` | ⚙️ Automation & Setup |
+| `forceon` | prefix | botstart | - | `administrator` | Uncategorized |
+| `forcestop` | prefix | - | - | `administrator` | Uncategorized |
+| `guessdaily` | prefix | - | - | `use_application_commands` | 🎮 Games & Community |
+| `hide` | prefix | - | - | `manage_channels` | Uncategorized |
+| `hold` | prefix | - | - | `manage_channels` | 🎟️ Tickets |
+| `kick` | prefix | - | member, reason | `kick_members` | 🛡️ Moderation |
+| `lockdown` | prefix | - | - | `manage_guild` | Uncategorized |
+| `modchannel` | prefix | - | channel | `manage_guild` | 📊 Logging & Analytics |
+| `modlog` | prefix | - | channel | `use_application_commands` | ⚙️ Automation & Setup |
+| `munvac` | prefix | - | - | `moderate_members` | Uncategorized |
+| `mute` | prefix | - | member, duration, reason | `moderate_members` | 🛡️ Moderation |
+| `mvac` | prefix | - | - | `moderate_members` | Uncategorized |
+| `ordercancel` | prefix | - | order_id, reason | `manage_channels` | 🛒 Shop & Orders |
+| `orderfeedback` | prefix | - | order_id | `use_application_commands` | 🛒 Shop & Orders |
+| `orderinfo` | prefix | - | order_id | `manage_channels` | 🛒 Shop & Orders |
+| `orderpanel` | prefix | - | - | `manage_guild` | 🛒 Shop & Orders |
+| `ordersearch` | prefix | orderhistory | member | `use_application_commands` | 🛒 Shop & Orders |
+| `panelbanner` | prefix | - | image_url | `use_application_commands` | Uncategorized |
+| `panelcolour` | prefix | - | colour | `use_application_commands` | Uncategorized |
+| `panelconfig` | prefix | - | - | `use_application_commands` | Uncategorized |
+| `paymenthistory` | prefix | - | order_id | `manage_channels` | 🛒 Shop & Orders |
+| `paymentremove` | prefix | - | payment_id, reason | `use_application_commands` | 🛒 Shop & Orders |
+| `perm` | prefix | - | command_name, role | `manage_guild` | 👑 Roles & Perms |
+| `permall` | prefix | - | action, role | `manage_guild` | 👑 Roles & Perms |
+| `permcheck` | prefix | - | command_name, member | `manage_guild` | 👑 Roles & Perms |
+| `permclear` | prefix | - | command_name | `manage_guild` | 👑 Roles & Perms |
+| `permlist` | prefix | - | - | `manage_guild` | 👑 Roles & Perms |
+| `permreset` | prefix | - | - | `manage_guild` | 👑 Roles & Perms |
+| `permsfor` | prefix | - | role | `manage_guild` | 👑 Roles & Perms |
+| `pollai` | prefix | - | notes | `use_application_commands` | 🎮 Games & Community |
+| `prefix` | prefix | - | new_prefix | `use_application_commands` | ⚙️ Automation & Setup |
+| `promolimit` | prefix | - | first, second | `use_application_commands` | 👑 Roles & Perms |
+| `promolist` | prefix | - | - | `use_application_commands` | 👑 Roles & Perms |
+| `purgeuser` | prefix | - | member, amount | `manage_messages` | Uncategorized |
+| `rc` | prefix | - | arguments | `use_application_commands` | 🛠️ Utility & Info |
+| `remove` | prefix | - | member | `manage_channels` | 🎟️ Tickets |
+| `resetnick` | prefix | - | member | `manage_nicknames` | Uncategorized |
+| `restockai` | prefix | - | details | `manage_messages` | 🛒 Shop & Orders |
+| `restockchannel` | prefix | - | channel | `use_application_commands` | 🛒 Shop & Orders |
+| `restockrole` | prefix | - | role | `use_application_commands` | 🛒 Shop & Orders |
+| `roleaccess` | prefix | - | role | `manage_guild` | Uncategorized |
+| `rolechannel` | prefix | - | channel | `manage_guild` | 📊 Logging & Analytics |
+| `rolecommands` | prefix | - | role | `manage_guild` | Uncategorized |
+| `rolecompare` | prefix | - | role1, role2 | `manage_guild` | Uncategorized |
+| `roleperms` | prefix | - | role | `manage_guild` | Uncategorized |
+| `sayai` | prefix | - | prompt | `manage_messages` | 🎮 Games & Community |
+| `setlogchannel` | prefix | - | kind, channel | `use_application_commands` | ⚙️ Automation & Setup |
+| `setorderpriority` | prefix | - | order_id, priority | `use_application_commands` | 🛒 Shop & Orders |
+| `shophealthai` | prefix | - | - | `manage_guild` | 🛒 Shop & Orders |
+| `slowmodeoff` | prefix | - | - | `manage_channels` | Uncategorized |
+| `softban` | prefix | - | member, reason | `ban_members` | Uncategorized |
+| `spam` | prefix | - | count, message | `administrator` | 🎮 Games & Community |
+| `spamstop` | prefix | - | - | `use_application_commands` | Uncategorized |
+| `staffcompare` | prefix | - | first, second | `use_application_commands` | 📊 Logging & Analytics |
+| `staffhistory` | prefix | - | member | `use_application_commands` | 📊 Logging & Analytics |
+| `staffleaderboard` | prefix | - | - | `use_application_commands` | 📊 Logging & Analytics |
+| `staffperformance` | prefix | - | action | `use_application_commands` | 📊 Logging & Analytics |
+| `staffreport` | prefix | - | period | `use_application_commands` | 📊 Logging & Analytics |
+| `staffstats` | prefix | - | member | `use_application_commands` | 📊 Logging & Analytics |
+| `startdmorder` | prefix | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `stopdmorder` | prefix | - | - | `use_application_commands` | 🛒 Shop & Orders |
+| `suggestai` | prefix | - | suggestion | `use_application_commands` | 🎮 Games & Community |
+| `ticketai` | prefix | summaryai | channel | `manage_channels` | 🎟️ Tickets |
+| `ticketcategory` | prefix | - | kind, category | `manage_guild` | 🎟️ Tickets |
+| `ticketclaimrole` | prefix | - | role | `manage_guild` | 🎟️ Tickets |
+| `ticketconfig` | prefix | - | - | `use_application_commands` | 🎟️ Tickets |
+| `ticketlimit` | prefix | - | amount | `manage_guild` | 🎟️ Tickets |
+| `ticketlimitoff` | prefix | - | - | `manage_guild` | 🎟️ Tickets |
+| `ticketlock` | prefix | - | - | `manage_channels` | 🎟️ Tickets |
+| `ticketlog` | prefix | - | channel | `manage_guild` | 🎟️ Tickets |
+| `ticketpingrole` | prefix | - | args | `use_application_commands` | 🎟️ Tickets |
+| `ticketrename` | prefix | - | name | `manage_channels` | 🎟️ Tickets |
+| `ticketstats` | prefix | - | - | `use_application_commands` | 🎟️ Tickets |
+| `ticketviewrole` | prefix | - | role | `manage_guild` | 🎟️ Tickets |
+| `ticketwelcome` | prefix | - | message | `use_application_commands` | 🎟️ Tickets |
+| `transfer` | prefix | - | member | `manage_channels` | 🎟️ Tickets |
+| `ttt` | prefix | - | player1, player2 | `use_application_commands` | 🎮 Games & Community |
+| `tttmode` | prefix | - | mode | `administrator` | 🎮 Games & Community |
+| `tttp` | prefix | - | - | `use_application_commands` | 🎮 Games & Community |
+| `ultraimmune` | prefix | - | action, role | `manage_guild` | 👑 Roles & Perms |
+| `unban` | prefix | - | user_id, reason | `ban_members` | 🛡️ Moderation |
+| `unblacklist` | prefix | - | member | `manage_guild` | 🛒 Shop & Orders |
+| `undeafen` | prefix | - | member | `deafen_members` | Uncategorized |
+| `unhide` | prefix | - | - | `manage_channels` | Uncategorized |
+| `unlockdown` | prefix | - | - | `manage_guild` | Uncategorized |
+| `unmute` | prefix | - | member | `moderate_members` | 🛡️ Moderation |
+| `unperm` | prefix | - | command_name, role | `manage_guild` | Uncategorized |
+| `unvac` | prefix | - | - | `use_application_commands` | Uncategorized |
+| `vac` | prefix | - | - | `use_application_commands` | Uncategorized |
+| `welcome` | prefix | - | channel, message | `manage_guild` | ⚙️ Automation & Setup |
+| `welcomeconfig` | prefix | - | - | `use_application_commands` | ⚙️ Automation & Setup |
+| `welcomeoff` | prefix | - | - | `use_application_commands` | ⚙️ Automation & Setup |
+| `welcometext` | prefix | - | message | `use_application_commands` | ⚙️ Automation & Setup |
+| `add` | slash | - | entry | `manage_channels` | 🎟️ Tickets |
+| `add` | slash | - | alias, target_command | `manage_channels` | 🎟️ Tickets |
+| `add` | slash | - | content | `manage_channels` | 🎟️ Tickets |
+| `add` | slash | - | content | `manage_channels` | 🎟️ Tickets |
+| `addexact` | slash | - | content | `use_application_commands` | Uncategorized |
+| `banner` | slash | - | style | `use_application_commands` | 🛠️ Utility & Info |
+| `clear` | slash | - | - | `use_application_commands` | Uncategorized |
+| `clear` | slash | - | - | `use_application_commands` | Uncategorized |
+| `clear` | slash | - | - | `use_application_commands` | Uncategorized |
+| `list` | slash | - | - | `use_application_commands` | Uncategorized |
+| `list` | slash | - | - | `use_application_commands` | Uncategorized |
+| `list` | slash | - | - | `use_application_commands` | Uncategorized |
+| `list` | slash | - | - | `use_application_commands` | Uncategorized |
+| `message` | slash | - | message | `use_application_commands` | Uncategorized |
+| `off` | slash | - | - | `use_application_commands` | Uncategorized |
+| `on` | slash | - | - | `use_application_commands` | Uncategorized |
+| `preview` | slash | - | - | `use_application_commands` | Uncategorized |
+| `remove` | slash | - | entry | `manage_channels` | 🎟️ Tickets |
+| `remove` | slash | - | alias | `manage_channels` | 🎟️ Tickets |
+| `remove` | slash | delete | trigger | `manage_channels` | 🎟️ Tickets |
+| `remove` | slash | delete | trigger | `manage_channels` | 🎟️ Tickets |
+| `role` | slash | - | role | `manage_roles` | 👑 Roles & Perms |
+| `set` | slash | - | channel | `use_application_commands` | Uncategorized |
+| `settings` | slash | - | - | `use_application_commands` | Uncategorized |

@@ -1,0 +1,94 @@
+name: Nebula AI Repair
+
+on:
+  workflow_run:
+    workflows: ["Nebula QA"]
+    types: [completed]
+    branches: [qa]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode: check_api (safe secret test) or repair"
+        required: true
+        default: "check_api"
+        type: choice
+        options:
+          - check_api
+          - repair
+
+permissions:
+  contents: write
+
+jobs:
+  ai-repair:
+    runs-on: ubuntu-latest
+    # Strict safety: run ONLY on qa branch, skip bot commits to prevent recursive loops
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa') ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.head_branch == 'qa' &&
+       github.actor != 'github-actions[bot]' &&
+       !startsWith(github.event.workflow_run.head_commit.message, '[ai-repair]'))
+
+    steps:
+      - name: Checkout qa branch
+        uses: actions/checkout@v4
+        with:
+          ref: qa
+
+      - name: Enforce qa-only branch guard
+        run: |
+          BRANCH="$(git branch --show-current)"
+          if [ "$BRANCH" != "qa" ]; then
+            echo "Refusing to run AI repair outside qa branch (current=$BRANCH)"
+            exit 1
+          fi
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Gemini API secret connectivity (safe check)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check_api'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python qa/ai_repair_agent.py --check-api
+
+      - name: Run autonomous AI repair agent (max 3 attempts)
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'repair'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python qa/ai_repair_agent.py
+
+      - name: Verify approval policy & full pytest after repair
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'repair'
+        run: |
+          python -m py_compile bot.py
+          python qa/check_approval_policy.py
+          python -m pytest tests -v --junitxml=qa_reports/junit.xml
+          python qa/generate_qa_report.py
+
+      - name: Commit and push verified repair to qa branch only
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'repair'
+        run: |
+          if [ "$(git branch --show-current)" != "qa" ]; then exit 1; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bot.py tests/
+          if ! git diff --cached --quiet; then
+            git commit -m "[ai-repair] Automated QA bug fix verified on qa branch"
+            git push origin qa
+          fi
+
+      - name: Upload AI repair artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-ai-repair-reports
+          path: qa_reports/

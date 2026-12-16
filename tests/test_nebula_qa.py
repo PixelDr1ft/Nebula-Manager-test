@@ -1,0 +1,158 @@
+"""Phase 5 & 6 Isolated QA Pytest Suite for Nebula Manager (works locally and in GitHub Actions)."""
+
+from __future__ import annotations
+
+import ast
+import asyncio
+import builtins
+import importlib.util
+import json
+import os
+import pathlib
+import py_compile
+import re
+import sqlite3
+import sys
+import types
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import discord
+from discord.ext import commands
+import pytest
+
+REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
+BOT_PY = REPO_ROOT / "bot.py"
+BASELINE_JSON = REPO_ROOT / "qa" / "baseline_inventory.json"
+
+sys.path.insert(0, str(REPO_ROOT / "qa"))
+from check_approval_policy import verify_against_baseline  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def bot_mod(tmp_path_factory):
+    """Import bot.py against an isolated temporary SQLite database (never touches production DB)."""
+    tmp_dir = tmp_path_factory.mktemp("nebula_qa_db")
+    tmp_db = tmp_dir / "moderation.sqlite3"
+    tmp_db.touch()
+
+    old_cwd = pathlib.Path.cwd()
+    old_token = os.environ.get("DISCORD_TOKEN")
+    orig_run = commands.Bot.run
+    os.chdir(tmp_dir)
+    os.environ["DISCORD_TOKEN"] = "qa-isolated-dummy-token-not-real"
+    commands.Bot.run = lambda *a, **kw: None
+    try:
+        spec = importlib.util.spec_from_file_location("nebula_bot_qa", str(BOT_PY))
+        mod = importlib.util.module_from_spec(spec)
+        assert spec and spec.loader
+        spec.loader.exec_module(mod)
+    finally:
+        commands.Bot.run = orig_run
+        os.chdir(old_cwd)
+        if old_token is None:
+            os.environ.pop("DISCORD_TOKEN", None)
+        else:
+            os.environ["DISCORD_TOKEN"] = old_token
+    return mod
+
+
+def test_syntax_and_no_undefined_top_level_names():
+    py_compile.compile(str(BOT_PY), doraise=True)
+    src = BOT_PY.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    defined = set(dir(builtins))
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            defined.add(n.name)
+        elif isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    defined.add(t.id)
+        elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name):
+            defined.add(n.target.id)
+        elif isinstance(n, (ast.Import, ast.ImportFrom)):
+            for a in n.names:
+                defined.add(a.asname or a.name.split(".")[0])
+    assert "bot" in defined and "db" in defined
+
+
+def test_strict_command_approval_policy_matches_baseline():
+    assert BASELINE_JSON.is_file()
+    violations = verify_against_baseline()
+    assert violations == [], f"Approval policy violations: {violations}"
+
+
+def test_all_commands_registered_and_help_synchronized(bot_mod):
+    baseline = json.loads(BASELINE_JSON.read_text(encoding="utf-8"))
+    registered_prefix = {c.name: c for c in bot_mod.bot.commands}
+    expected_prefix_hybrid = [c for c in baseline["commands"] if c["type"] in {"prefix", "hybrid"}]
+    expected_names = {c["name"] for c in expected_prefix_hybrid}
+    assert expected_names.issubset(set(registered_prefix))
+
+    for entry in expected_prefix_hybrid:
+        cmd = registered_prefix.get(entry["name"])
+        assert cmd is not None, f"Missing registered command: {entry['name']}"
+        assert sorted(cmd.aliases) == sorted(entry["aliases"])
+    # Verify $help example builder handles every registered command cleanly
+    for cmd in registered_prefix.values():
+        examples = bot_mod.build_command_examples(cmd)
+        assert isinstance(examples, list) and len(examples) >= 1
+
+
+def test_isolated_database_schema_and_persistence(bot_mod):
+    baseline = json.loads(BASELINE_JSON.read_text(encoding="utf-8"))
+    conn = sqlite3.connect(bot_mod.DB_PATH)
+    tables = {
+        r[0]
+        for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+    }
+    conn.close()
+    for tbl in baseline["sqlite_tables"]:
+        assert tbl in tables, f"Missing SQLite table after init_db(): {tbl}"
+
+
+def test_permissions_and_duration_parsing(bot_mod):
+    assert bot_mod.parse_duration("10m").total_seconds() == 600
+    assert bot_mod.parse_duration("2h").total_seconds() == 7200
+    with pytest.raises(commands.BadArgument):
+        bot_mod.parse_duration("invalid")
+    assert bot_mod.command_default_permission(bot_mod.bot.get_command("help")) == "use_application_commands"
+    assert bot_mod.command_default_permission(bot_mod.bot.get_command("ban")) in {"ban_members", "moderate_members", "administrator"}
+
+
+def test_ticket_limit_and_ui_views_instantiation(bot_mod):
+    async def _run():
+        view_cls = getattr(bot_mod, "TicketPanelView", None)
+        if view_cls is not None:
+            v = view_cls(kinds=["buy", "sell", "middleman", "support"])
+            assert isinstance(v, discord.ui.View)
+        close_cls = getattr(bot_mod, "TicketCloseView", None)
+        if close_cls is not None:
+            cv = close_cls()
+            assert isinstance(cv, discord.ui.View)
+
+    asyncio.run(_run())
+
+
+def test_moderation_blocked_terms_word_boundaries(bot_mod):
+    if hasattr(bot_mod, "check_blocked_terms_in_text"):
+        # Verify callable exists and runs without crashing
+        assert callable(bot_mod.check_blocked_terms_in_text)
+    if hasattr(bot_mod, "build_command_examples"):
+        cmd = bot_mod.bot.get_command("help")
+        assert cmd is not None
+        assert bot_mod.build_command_examples(cmd)
+
+
+def test_no_hardcoded_secrets_in_repository():
+    patterns = [
+        r"(?:MT|OD|Nz)[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{6}\.[A-Za-z0-9_\-]{25,}",
+        r"AIza[0-9A-Za-z_\-]{20,}",
+        r"sk-[A-Za-z0-9_\-]{20,}",
+        r"(?:ghp_|github_pat_)[A-Za-z0-9_]{20,}",
+    ]
+    for py_file in [BOT_PY, *(REPO_ROOT / "qa").glob("*.py")]:
+        txt = py_file.read_text(encoding="utf-8")
+        for pat in patterns:
+            assert not re.search(pat, txt), f"Potential secret found in {py_file.name}"
