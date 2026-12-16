@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -10,6 +11,7 @@ import py_compile
 import re
 import subprocess
 import sys
+import time
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 BOT_PY = REPO_ROOT / "bot.py"
@@ -21,6 +23,14 @@ from check_approval_policy import verify_against_baseline  # noqa: E402
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 MAX_ATTEMPTS = 3
+
+
+def _sanitize(text: str) -> str:
+    cleaned = str(text or "")
+    cleaned = re.sub(r"AIza[0-9A-Za-z_\-]{8,}", "[REDACTED_GEMINI_KEY]", cleaned)
+    cleaned = re.sub(r"sk-[0-9A-Za-z_\-]{8,}", "[REDACTED_API_KEY]", cleaned)
+    cleaned = re.sub(r"(?i)Bearer\s+[0-9A-Za-z._\-]{10,}", "Bearer [REDACTED]", cleaned)
+    return cleaned
 
 
 def _run_pytest() -> tuple[int, str]:
@@ -46,7 +56,50 @@ def _extract_relevant_snippets(pytest_log: str) -> str:
     return "\n\n".join(chunks)
 
 
-def main() -> int:
+def check_gemini_api_connectivity() -> int:
+    """Safely verify GEMINI_API_KEY configuration without modifying bot.py or printing secrets."""
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
+    model = os.getenv("AI_REPAIR_MODEL", "gemini-2.5-flash")
+    if not api_key:
+        msg = "GEMINI_API_KEY secret is missing or empty."
+        (REPORT_DIR / "gemini_api_check.md").write_text(
+            f"# Gemini API Check\n\n- **Status:** failed\n- **Reason:** {msg}\n",
+            encoding="utf-8",
+        )
+        print(msg)
+        return 1
+
+    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, OpenAI, RateLimitError
+
+    started = time.perf_counter()
+    try:
+        client = OpenAI(api_key=api_key, base_url=GEMINI_BASE_URL)
+        resp = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": "Reply with exactly: OK"}],
+            max_tokens=16,
+            temperature=0.0,
+            timeout=20.0,
+        )
+        elapsed_ms = round((time.perf_counter() - started) * 1000.0, 1)
+        reply = (resp.choices[0].message.content or "").strip() if resp.choices else ""
+        (REPORT_DIR / "gemini_api_check.md").write_text(
+            f"# Gemini API Check\n\n- **Status:** passed\n- **Model:** `{model}`\n- **Latency:** `{elapsed_ms} ms`\n- **Response Preview:** `{_sanitize(reply[:40])}`\n",
+            encoding="utf-8",
+        )
+        print(f"GEMINI_API_CHECK_OK model={model} latency_ms={elapsed_ms}")
+        return 0
+    except (APITimeoutError, AuthenticationError, RateLimitError, APIStatusError, APIConnectionError, Exception) as exc:
+        err = _sanitize(f"{type(exc).__name__}: {exc}")[:240]
+        (REPORT_DIR / "gemini_api_check.md").write_text(
+            f"# Gemini API Check\n\n- **Status:** failed\n- **Model:** `{model}`\n- **Error:** `{err}`\n",
+            encoding="utf-8",
+        )
+        print(f"GEMINI_API_CHECK_FAILED: {err}")
+        return 1
+
+
+def run_repair() -> int:
     api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     if not api_key:
         msg = "GEMINI_API_KEY secret is not configured in GitHub Actions Secrets."
@@ -54,8 +107,9 @@ def main() -> int:
         print(msg)
         return 1
 
-    from openai import OpenAI
+    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, OpenAI, RateLimitError
 
+    model = os.getenv("AI_REPAIR_MODEL", "gemini-2.5-flash")
     client = OpenAI(api_key=api_key, base_url=GEMINI_BASE_URL)
     original_bot = BOT_PY.read_text(encoding="utf-8")
     tried_hashes: set[str] = set()
@@ -81,13 +135,22 @@ def main() -> int:
             f"PYTEST OUTPUT:\n{log_tail[-4000:]}\n\n"
             f"RELEVANT CODE:\n{snippets}\n"
         )
-        resp = client.chat.completions.create(
-            model=os.getenv("AI_REPAIR_MODEL", "gemini-2.5-flash"),
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.1,
-            max_tokens=1500,
-        )
-        raw = (resp.choices[0].message.content or "").strip()
+        try:
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1,
+                max_tokens=1500,
+                timeout=30.0,
+            )
+        except (APITimeoutError, AuthenticationError, RateLimitError, APIStatusError, APIConnectionError, Exception) as exc:
+            err = _sanitize(f"{type(exc).__name__}: {exc}")[:240]
+            attempts_log.append({"attempt": attempt, "outcome": f"api_error: {err}"})
+            if isinstance(exc, AuthenticationError):
+                break
+            continue
+
+        raw = (resp.choices[0].message.content or "").strip() if resp.choices else ""
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.S)
         try:
             proposal = json.loads(raw)
@@ -99,7 +162,7 @@ def main() -> int:
         if status != "fix":
             BOT_PY.write_text(original_bot, encoding="utf-8")
             (REPORT_DIR / "repair_report.md").write_text(
-                f"# AI Repair Stopped\n\n- **Status:** {status}\n- **Reason:** {proposal.get('reason', '')}\n",
+                f"# AI Repair Stopped\n\n- **Status:** {status}\n- **Reason:** {_sanitize(proposal.get('reason', ''))}\n",
                 encoding="utf-8",
             )
             return 1
@@ -134,7 +197,7 @@ def main() -> int:
         rc_after, _ = _run_pytest()
         if rc_after == 0:
             (REPORT_DIR / "repair_report.md").write_text(
-                f"# AI Repair Succeeded\n\n- **Attempt:** {attempt}\n- **Reason:** {proposal.get('reason', '')}\n- **Approval Policy:** PASSED\n",
+                f"# AI Repair Succeeded\n\n- **Attempt:** {attempt}\n- **Reason:** {_sanitize(proposal.get('reason', ''))}\n- **Approval Policy:** PASSED\n",
                 encoding="utf-8",
             )
             return 0
@@ -148,6 +211,15 @@ def main() -> int:
         encoding="utf-8",
     )
     return 1
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-api", action="store_true", help="Verify Gemini API connectivity without modifying bot.py")
+    args = parser.parse_args()
+    if args.check_api:
+        return check_gemini_api_connectivity()
+    return run_repair()
 
 
 if __name__ == "__main__":

@@ -28,12 +28,28 @@ def main() -> None:
             skipped += s
         passed = max(0, total - failed - skipped)
 
+    matrix_path = REPORT_DIR / "command_test_matrix.json"
+    matrix_counts = {"tested_commands": 0, "unit_and_mocked_discord": 0, "unit_and_tree_inspection": 0, "live_discord_tested": 0}
+    if matrix_path.is_file():
+        mat = json.loads(matrix_path.read_text(encoding="utf-8"))
+        matrix_counts["tested_commands"] = int(mat.get("tested_commands", 0))
+        for r in mat.get("results", {}).values():
+            layer = r.get("test_layer", "")
+            if layer in matrix_counts:
+                matrix_counts[layer] += 1
+            if r.get("live_discord_tested"):
+                matrix_counts["live_discord_tested"] += 1
+
     sha = os.getenv("GITHUB_SHA", "local")
     repo = os.getenv("GITHUB_REPOSITORY", "PixelDr1ft/Nebula-Manager-test")
     commit_url = f"https://github.com/{repo}/commit/{sha}" if sha != "local" else "local-run"
 
     summary = {
         "total_commands_discovered": inv["counts"]["total_commands"],
+        "commands_tested": matrix_counts["tested_commands"],
+        "unit_and_mocked_discord": matrix_counts["unit_and_mocked_discord"],
+        "unit_and_tree_inspection": matrix_counts["unit_and_tree_inspection"],
+        "live_discord_tested": matrix_counts["live_discord_tested"],
         "tests_total": total,
         "tests_passed": passed,
         "tests_failed": failed,
@@ -46,6 +62,7 @@ def main() -> None:
         "# Nebula Manager — QA Verification Report",
         "",
         f"- **Total Commands Discovered:** {summary['total_commands_discovered']}",
+        f"- **Individual Commands Tested:** {summary['commands_tested']} ({summary['unit_and_mocked_discord']} unit/mocked Discord, {summary['unit_and_tree_inspection']} slash/tree inspection, {summary['live_discord_tested']} live Discord server)",
         f"- **Pytest Cases:** {total} total | {passed} passed | {failed} failed | {skipped} skipped",
         f"- **Commit:** {commit_url}",
         "",

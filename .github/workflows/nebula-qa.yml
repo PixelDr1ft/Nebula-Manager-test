@@ -6,7 +6,8 @@ on:
     paths:
       - "**.py"
       - "requirements.txt"
-      - "qa/baseline_inventory.json"
+      - "qa/**"
+      - "tests/**"
   pull_request:
     branches: [qa]
   schedule:
