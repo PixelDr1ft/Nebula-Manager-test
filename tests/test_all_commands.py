@@ -116,11 +116,11 @@ def _find_slash_tree_cmd(bot_obj: commands.Bot, name: str):
     return None
 
 
-@pytest.mark.parametrize("cmd_entry", ALL_COMMANDS, ids=[f"{c['type']}:{c['name']}" for c in ALL_COMMANDS])
+@pytest.mark.parametrize("cmd_entry", ALL_COMMANDS, ids=[f"{c['type']}:{c['name']}:{c['lineno']}" for c in ALL_COMMANDS])
 def test_individual_command_registration_permissions_and_args(bot_mod, cmd_entry):
     name = cmd_entry["name"]
     ctype = cmd_entry["type"]
-    key = f"{ctype}:{name}"
+    key = f"{ctype}:{name}:{cmd_entry['lineno']}"
 
     if ctype in {"prefix", "hybrid"}:
         cmd = bot_mod.bot.get_command(name)
