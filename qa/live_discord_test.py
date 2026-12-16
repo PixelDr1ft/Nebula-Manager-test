@@ -95,12 +95,14 @@ async def _run_live_suite() -> dict:
         baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
         report["commands"]["total_registered_entries"] = len(baseline.get("commands", []))
 
-    bot_task = asyncio.create_task(bot.start(token))
     temp_channel: discord.TextChannel | None = None
     temp_category: discord.CategoryChannel | None = None
     temp_role: discord.Role | None = None
     created_ticket_channels: list[discord.TextChannel] = []
+    bot_task: asyncio.Task | None = None
 
+    await bot.login(token)
+    bot_task = asyncio.create_task(bot.connect())
     try:
         await asyncio.wait_for(bot.wait_until_ready(), timeout=35.0)
         guild = bot.get_guild(guild_id)
