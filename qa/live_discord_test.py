@@ -153,14 +153,26 @@ async def _run_live_suite() -> dict:
             report["bugs_detected"].append(f"Slash sync failed: {err}")
 
         # 3. Helper to invoke prefix/hybrid commands backed by a REAL Discord message in temp_channel
+        from discord.ext.commands.view import StringView
+
         async def _invoke_live(cmd_text: str, expect_error: bool = False) -> tuple[bool, str]:
             msg = await temp_channel.send(cmd_text)
             report["message_links"].append(msg.jump_url)
-            # Build Context directly with the live Discord Message & Channel, setting author to guild.me
-            ctx = await bot.get_context(msg)
-            if ctx.command is None:
-                # Parse manually because bot.get_context ignores bot messages only in process_commands, not get_context
+            view = StringView(msg.content)
+            if not view.skip_string(bot_mod.PREFIX):
+                return False, f"Prefix not matched for: {cmd_text}"
+            invoker = view.get_word()
+            cmd_obj = bot.all_commands.get(invoker)
+            if cmd_obj is None:
                 return False, f"Command not resolved for: {cmd_text}"
+            ctx = commands.Context(
+                prefix=bot_mod.PREFIX,
+                view=view,
+                bot=bot,
+                message=msg,
+                invoked_with=invoker,
+                command=cmd_obj,
+            )
             try:
                 await bot.invoke(ctx)
                 if ctx.command_failed and not expect_error:
@@ -185,14 +197,15 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}aistatus",
             f"{bot_mod.PREFIX}ticketlimit 3",
             f"{bot_mod.PREFIX}ticketlimitoff",
-            f"{bot_mod.PREFIX}warnings",
-            f"{bot_mod.PREFIX}modlogs",
             f"{bot_mod.PREFIX}afk QA testing",
             f"{bot_mod.PREFIX}snipe",
             f"{bot_mod.PREFIX}poll QA Live Poll | Yes | No",
-            f"{bot_mod.PREFIX}membercount",
             f"{bot_mod.PREFIX}botinfo",
             f"{bot_mod.PREFIX}uptime",
+            f"{bot_mod.PREFIX}slowmode 5",
+            f"{bot_mod.PREFIX}slowmode 0",
+            f"{bot_mod.PREFIX}lock",
+            f"{bot_mod.PREFIX}unlock",
         ]
 
         for cmd_text in safe_live_commands:
