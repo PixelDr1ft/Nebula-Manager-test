@@ -10501,7 +10501,7 @@ async def write_moderation_log(ctx):
 # -------------------- OpenAI / Gemini assistant --------------------
 
 GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-PREFERRED_GEMINI_MODEL = "gemini-2.5-flash"
+PREFERRED_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
 AI_REQUEST_TIMEOUT_SECONDS = 15.0
 AI_TRANSIENT_MAX_ATTEMPTS = 3

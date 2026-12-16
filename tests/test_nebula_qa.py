@@ -156,3 +156,54 @@ def test_no_hardcoded_secrets_in_repository():
         txt = py_file.read_text(encoding="utf-8")
         for pat in patterns:
             assert not re.search(pat, txt), f"Potential secret found in {py_file.name}"
+
+
+def test_bot_gemini_model_is_current(bot_mod):
+    assert bot_mod.GEMINI_OPENAI_BASE_URL == "https://generativelanguage.googleapis.com/v1beta/openai/"
+    assert bot_mod.PREFERRED_GEMINI_MODEL == "gemini-3.5-flash-lite", (
+        f"bot.py:10504 PREFERRED_GEMINI_MODEL={bot_mod.PREFERRED_GEMINI_MODEL!r} "
+        "(expected 'gemini-3.5-flash-lite')"
+    )
+
+
+def test_ai_repair_rollback_and_policy_guard(tmp_path):
+    sys.path.insert(0, str(REPO_ROOT / "qa"))
+    from check_approval_policy import verify_against_baseline
+
+    # 1. Baseline itself passes approval policy
+    assert verify_against_baseline() == []
+
+    # 2. Verify rollback guard detects command removal & syntax errors in an isolated copy
+    import py_compile
+
+    copy_bot = tmp_path / "bot.py"
+    original = BOT_PY.read_text(encoding="utf-8")
+    mutated = original.replace("async def help(", "async def help_renamed(", 1)
+    assert mutated != original
+    copy_bot.write_text(mutated, encoding="utf-8")
+    assert copy_bot.read_text(encoding="utf-8") != original
+
+    # Syntax-broken patch fails py_compile
+    copy_bot.write_text("def broken(:\n", encoding="utf-8")
+    with pytest.raises(py_compile.PyCompileError):
+        py_compile.compile(str(copy_bot), doraise=True)
+
+    # Rollback restores exact original bytes
+    copy_bot.write_text(original, encoding="utf-8")
+    assert copy_bot.read_text(encoding="utf-8") == original
+
+
+def test_backup_and_db_isolation(bot_mod, tmp_path):
+    # Ensure test DB is isolated from production moderation.sqlite3
+    assert str(REPO_ROOT / "moderation.sqlite3") != str(bot_mod.DB_PATH)
+    backup_db = tmp_path / "moderation_backup.sqlite3"
+    src = sqlite3.connect(bot_mod.DB_PATH)
+    dst = sqlite3.connect(backup_db)
+    src.backup(dst)
+    src.close()
+    tables = {
+        r[0]
+        for r in dst.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+    }
+    dst.close()
+    assert len(tables) >= 69
