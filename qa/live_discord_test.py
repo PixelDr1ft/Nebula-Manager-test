@@ -44,7 +44,10 @@ def _load_bot_module(isolated_db: pathlib.Path) -> types.ModuleType:
     idx = src.rfind(marker)
     if idx != -1:
         src = src[:idx]
-    src = src.replace('DB_PATH = "moderation.sqlite3"', f'DB_PATH = r"{isolated_db}"')
+    src = src.replace(
+        "DB_PATH = _CWD_DB_PATH if os.path.isfile(_CWD_DB_PATH) else _SCRIPT_DB_PATH",
+        f'DB_PATH = r"{isolated_db}"',
+    )
     mod = types.ModuleType("nebula_live_bot")
     mod.__file__ = str(BOT_PY)
     exec(compile(src, str(BOT_PY), "exec"), mod.__dict__)
@@ -141,6 +144,7 @@ async def _run_live_suite() -> dict:
 
         # 2. Live slash command sync to QA guild
         try:
+            bot.tree.copy_global_to(guild=guild)
             synced = await asyncio.wait_for(bot.tree.sync(guild=guild), timeout=30.0)
             report["slash_sync"] = {"status": "passed", "synced_count": len(synced)}
         except Exception as exc:
@@ -264,15 +268,18 @@ async def _run_live_suite() -> dict:
                 )
                 created_ticket_channels.append(t_chan)
                 t_msg = await t_chan.send(f"QA Live `{kind}` ticket opened and verified.")
-                # Record & verify in isolated SQLite DB
+                # Record & verify in isolated SQLite DB using bot.py's actual tickets schema
                 conn = sqlite3.connect(isolated_db)
                 conn.execute(
-                    "INSERT INTO tickets (channel_id, guild_id, user_id, kind, status) VALUES (?, ?, ?, ?, ?)",
-                    (t_chan.id, guild.id, me.id, kind, "open"),
+                    "INSERT INTO tickets (channel_id, guild_id, owner_id, kind, claimed_by) VALUES (?, ?, ?, ?, ?)",
+                    (t_chan.id, guild.id, me.id, kind, None),
                 )
                 conn.commit()
-                row = conn.execute("SELECT kind, status FROM tickets WHERE channel_id = ?", (t_chan.id,)).fetchone()
-                conn.execute("UPDATE tickets SET status = ? WHERE channel_id = ?", ("closed", t_chan.id))
+                # Simulate claim -> unclaim -> close persistence
+                conn.execute("UPDATE tickets SET claimed_by = ? WHERE channel_id = ?", (me.id, t_chan.id))
+                conn.commit()
+                row = conn.execute("SELECT kind, owner_id, claimed_by FROM tickets WHERE channel_id = ?", (t_chan.id,)).fetchone()
+                conn.execute("DELETE FROM tickets WHERE channel_id = ?", (t_chan.id,))
                 conn.commit()
                 conn.close()
                 ticket_results[kind] = {"status": "passed", "channel_id": str(t_chan.id), "db_row": list(row) if row else None, "url": t_msg.jump_url}
