@@ -65,7 +65,8 @@ async def _run_live_suite() -> dict:
     isolated_db = tmp_dir / "qa_live_moderation.sqlite3"
     bot_mod = _load_bot_module(isolated_db)
     bot: commands.Bot = bot_mod.bot
-    bot_mod.init_db()
+    if hasattr(bot_mod, "init_db"):
+        bot_mod.init_db()
 
     report: dict = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
