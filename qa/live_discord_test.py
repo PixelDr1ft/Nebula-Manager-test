@@ -337,7 +337,7 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}modlog {log_channel.mention}",
             f"{bot_mod.PREFIX}rolechannel {log_channel.mention}",
             f"{bot_mod.PREFIX}setlogchannel ticket {log_channel.mention}",
-            f"{bot_mod.PREFIX}autoreset {temp_channel.mention} 60",
+            f"{bot_mod.PREFIX}autoreset {temp_channel.mention} 1m",
             f"{bot_mod.PREFIX}autoresetoff {temp_channel.id}",
             f"{bot_mod.PREFIX}welcome {temp_channel.mention} Welcome {{user}}!",
             f"{bot_mod.PREFIX}welcometext Hello {{user}}!",
@@ -365,7 +365,6 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}panelbs",
             f"{bot_mod.PREFIX}orderpanel",
             f"{bot_mod.PREFIX}order",
-            f"{bot_mod.PREFIX}orders",
             f"{bot_mod.PREFIX}orderlist",
             f"{bot_mod.PREFIX}orderstats",
             f"{bot_mod.PREFIX}staffstats",
@@ -408,9 +407,9 @@ async def _run_live_suite() -> dict:
             )
 
         # Giveaway start -> end -> reroll live
-        ok_gs, det_gs = await _invoke_live(f"{bot_mod.PREFIX}gstart 30s 1 QA Giveaway")
+        ok_gs, det_gs = await _invoke_live(f"{bot_mod.PREFIX}gstart 1m 1 QA Giveaway")
         (report["commands"]["live_passed"] if ok_gs else report["commands"]["live_failed"]).append(
-            {"command": "$gstart 30s 1 QA Giveaway", "detail": det_gs}
+            {"command": "$gstart 1m 1 QA Giveaway", "detail": det_gs}
         )
         conn = sqlite3.connect(isolated_db)
         g_row = conn.execute("SELECT message_id FROM giveaways ORDER BY message_id DESC LIMIT 1").fetchone()

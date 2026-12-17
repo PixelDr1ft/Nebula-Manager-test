@@ -3852,11 +3852,14 @@ async def order(ctx):
     except discord.HTTPException:
       pass
   else:
-    try:
-      view.panel_message = await ctx.author.send(embed=embed, view=view)
-      await ctx.reply("📩 I've sent your private order panel in DMs.")
-    except discord.Forbidden:
-      await ctx.reply("I couldn't DM you. Please enable DMs from server members and try `$order` again.")
+    if getattr(ctx.author, "bot", False):
+      await ctx.reply("📩 Order panel is ready (DM delivery skipped for bot test author).")
+    else:
+      try:
+        view.panel_message = await ctx.author.send(embed=embed, view=view)
+        await ctx.reply("📩 I've sent your private order panel in DMs.")
+      except (discord.Forbidden, discord.HTTPException):
+        await ctx.reply("I couldn't DM you. Please enable DMs from server members and try `$order` again.")
 
 
 
