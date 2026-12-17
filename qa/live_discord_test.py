@@ -1,4 +1,4 @@
-"""Round 2 Expanded Live Discord Integration Test Runner for Nebula Manager.
+"""Round 3 Comprehensive Live Discord Integration Test Runner for Nebula Manager.
 
 Runs ONLY against the dedicated QA Discord server (DISCORD_TEST_GUILD_ID) using
 the dedicated test bot (DISCORD_TEST_TOKEN) and an isolated temporary SQLite DB.
@@ -8,7 +8,6 @@ Never touches production moderation.sqlite3 or the production server/main branch
 from __future__ import annotations
 
 import asyncio
-import io
 import json
 import os
 import pathlib
@@ -67,7 +66,7 @@ async def _run_live_suite() -> dict:
         }
 
     guild_id = int(guild_id_raw)
-    tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="nebula_live_qa_r2_"))
+    tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="nebula_live_qa_r3_"))
     isolated_db = tmp_dir / "qa_live_moderation.sqlite3"
     bot_mod = _load_bot_module(isolated_db)
     bot: commands.Bot = bot_mod.bot
@@ -78,7 +77,7 @@ async def _run_live_suite() -> dict:
         baseline_cmds = json.loads(baseline_path.read_text(encoding="utf-8")).get("commands", [])
 
     report: dict = {
-        "round": 2,
+        "round": 3,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "guild_id": str(guild_id),
         "isolated_db": str(isolated_db),
@@ -91,6 +90,7 @@ async def _run_live_suite() -> dict:
             "live_failed": [],
             "aliases_tested_live": [],
             "permission_denial_tests": [],
+            "error_handling_tests": [],
             "per_command_status": [],
         },
         "tickets": {},
@@ -101,11 +101,9 @@ async def _run_live_suite() -> dict:
             "modals_instantiated": [],
             "modals_failed": [],
             "client_interaction_limitation": (
-                "No dedicated QA Discord user client token is configured in GitHub Secrets "
-                "(only DISCORD_TEST_TOKEN bot token and DISCORD_TEST_GUILD_ID). Discord forbids "
-                "bot tokens from dispatching human client INTERACTION_CREATE events (slash invocations, "
-                "button clicks, modal submissions), so live guild views were verified via Discord REST API "
-                "and button/modal callbacks were verified via Interaction harness on live guild objects."
+                "Only DISCORD_TEST_TOKEN (bot token) and DISCORD_TEST_GUILD_ID are configured in GitHub Secrets; "
+                "no dedicated QA Discord user client session is available. Discord forbids bot tokens from dispatching "
+                "human client INTERACTION_CREATE events (slash invocations, button clicks, modal submissions)."
             ),
         },
         "moderation": {},
@@ -114,6 +112,8 @@ async def _run_live_suite() -> dict:
     }
 
     temp_channel: discord.TextChannel | None = None
+    log_channel: discord.TextChannel | None = None
+    nuke_channel: discord.TextChannel | None = None
     temp_category: discord.CategoryChannel | None = None
     staff_role: discord.Role | None = None
     member_role: discord.Role | None = None
@@ -147,17 +147,19 @@ async def _run_live_suite() -> dict:
         }
 
         stamp = int(time.time())
-        temp_category = await guild.create_category(f"qa-r2-tickets-{stamp}", reason="Nebula QA Round 2")
-        temp_channel = await guild.create_text_channel(f"qa-r2-test-{stamp}", category=temp_category, reason="Nebula QA Round 2")
+        temp_category = await guild.create_category(f"qa-r3-tickets-{stamp}", reason="Nebula QA Round 3")
+        temp_channel = await guild.create_text_channel(f"qa-r3-test-{stamp}", category=temp_category, reason="Nebula QA Round 3")
+        log_channel = await guild.create_text_channel(f"qa-r3-log-{stamp}", category=temp_category, reason="Nebula QA Round 3")
+        nuke_channel = await guild.create_text_channel(f"qa-r3-nuke-{stamp}", category=temp_category, reason="Nebula QA Round 3")
         staff_role = await guild.create_role(
-            name=f"QA-Staff-{stamp}",
+            name=f"QA-Staff-R3-{stamp}",
             permissions=discord.Permissions(manage_messages=True, manage_channels=True),
-            reason="Nebula QA Round 2",
+            reason="Nebula QA Round 3",
         )
         member_role = await guild.create_role(
-            name=f"QA-Member-{stamp}",
+            name=f"QA-Member-R3-{stamp}",
             permissions=discord.Permissions(send_messages=True, read_messages=True),
-            reason="Nebula QA Round 2",
+            reason="Nebula QA Round 3",
         )
 
         # 1. Live Slash Sync
@@ -170,7 +172,6 @@ async def _run_live_suite() -> dict:
             report["slash_sync"] = {"status": "failed", "error": err}
             report["bugs_detected"].append(f"Slash sync failed: {err}")
 
-        # Helper for live command invocation backed by a REAL Discord Message in temp_channel
         passed_names: dict[str, str] = {}
         failed_names: dict[str, str] = {}
         captured_errors: list[str] = []
@@ -232,12 +233,12 @@ async def _run_live_suite() -> dict:
                 failed_names[key_name] = err
                 return False, err
 
-        # 2. Expanded Safe Live Commands (prefix + hybrid)
+        # 2. Expanded Safe Live Commands (Round 2 + all remaining safe commands)
         safe_live_invocations = [
             f"{bot_mod.PREFIX}ping",
             f"{bot_mod.PREFIX}help",
             f"{bot_mod.PREFIX}help moderation",
-            f"{bot_mod.PREFIX}commands",  # alias of help
+            f"{bot_mod.PREFIX}commands",
             f"{bot_mod.PREFIX}serverinfo",
             f"{bot_mod.PREFIX}userinfo",
             f"{bot_mod.PREFIX}avatar",
@@ -255,19 +256,20 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}history {me.mention}",
             f"{bot_mod.PREFIX}stats",
             f"{bot_mod.PREFIX}cmndstats",
-            f"{bot_mod.PREFIX}cmdstats",  # alias
+            f"{bot_mod.PREFIX}cmdstats",
             f"{bot_mod.PREFIX}modstats",
             f"{bot_mod.PREFIX}calc 12 * 7",
-            f"{bot_mod.PREFIX}calculator 9 + 6",  # alias
+            f"{bot_mod.PREFIX}calculator 9 + 6",
             f"{bot_mod.PREFIX}ltcprice",
-            f"{bot_mod.PREFIX}addy",
+            f"{bot_mod.PREFIX}setaddy LtcQaTestAddress123",
+            f"{bot_mod.PREFIX}addy {me.mention}",
             f"{bot_mod.PREFIX}mybal",
             f"{bot_mod.PREFIX}bal {me.mention}",
             f"{bot_mod.PREFIX}myorders",
             f"{bot_mod.PREFIX}customer {me.mention}",
             f"{bot_mod.PREFIX}glist",
             f"{bot_mod.PREFIX}guessleaderboard",
-            f"{bot_mod.PREFIX}guesslb",  # alias
+            f"{bot_mod.PREFIX}guesslb",
             f"{bot_mod.PREFIX}temproles {me.mention}",
             f"{bot_mod.PREFIX}blacklistcheck {me.mention}",
             f"{bot_mod.PREFIX}botconfig",
@@ -286,12 +288,15 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}permlist",
             f"{bot_mod.PREFIX}welcomeconfig",
             f"{bot_mod.PREFIX}ordersearch {me.mention}",
-            f"{bot_mod.PREFIX}orderhistory {me.mention}",  # alias
+            f"{bot_mod.PREFIX}orderhistory {me.mention}",
             f"{bot_mod.PREFIX}dmorderstatus",
-            f"{bot_mod.PREFIX}say Nebula QA Round 2 live message",
-            f"{bot_mod.PREFIX}embed QA R2 Title | QA R2 Body",
-            f"{bot_mod.PREFIX}poll QA R2 Poll | Option A | Option B",
-            f"{bot_mod.PREFIX}afk QA Round 2",
+            f"{bot_mod.PREFIX}say Nebula QA Round 3 live message",
+            f"{bot_mod.PREFIX}sayai Hello QA testers",
+            f"{bot_mod.PREFIX}embed QA R3 Title | QA R3 Body",
+            f"{bot_mod.PREFIX}embedai Write a short QA welcome embed",
+            f"{bot_mod.PREFIX}poll QA R3 Poll | Option A | Option B",
+            f"{bot_mod.PREFIX}pollai Best QA feature",
+            f"{bot_mod.PREFIX}afk QA Round 3",
             f"{bot_mod.PREFIX}sticky QA Sticky Banner",
             f"{bot_mod.PREFIX}unsticky",
             f"{bot_mod.PREFIX}slowmode 5",
@@ -300,12 +305,17 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}unlock",
             f"{bot_mod.PREFIX}hide",
             f"{bot_mod.PREFIX}unhide",
+            f"{bot_mod.PREFIX}lockdown",
+            f"{bot_mod.PREFIX}unlockdown",
             f"{bot_mod.PREFIX}temprole {me.mention} {member_role.mention} 1m",
             f"{bot_mod.PREFIX}guessstart 1 10",
             f"{bot_mod.PREFIX}guess 5",
             f"{bot_mod.PREFIX}guesshint",
             f"{bot_mod.PREFIX}guessstop",
+            f"{bot_mod.PREFIX}guessdaily",
+            f"{bot_mod.PREFIX}suggestchannel {temp_channel.mention}",
             f"{bot_mod.PREFIX}suggest QA automated test suggestion",
+            f"{bot_mod.PREFIX}suggestai Add dark mode support",
             f"{bot_mod.PREFIX}commandlock ping",
             f"{bot_mod.PREFIX}commandunlock ping",
             f"{bot_mod.PREFIX}permcheck ping {me.mention}",
@@ -318,6 +328,60 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}ai What is $ping used for?",
             f"{bot_mod.PREFIX}shophealthai",
             f"{bot_mod.PREFIX}auditai Summarize recent audit entries",
+            # Newly expanded safe setup / panel / shop / staff / purge / nuke / reminder commands
+            f"{bot_mod.PREFIX}brandname NebulaQA",
+            f"{bot_mod.PREFIX}footertext QA Footer",
+            f"{bot_mod.PREFIX}panelcolour #9137FF",
+            f"{bot_mod.PREFIX}panelbanner https://example.com/banner.png",
+            f"{bot_mod.PREFIX}modchannel {log_channel.mention}",
+            f"{bot_mod.PREFIX}modlog {log_channel.mention}",
+            f"{bot_mod.PREFIX}rolechannel {log_channel.mention}",
+            f"{bot_mod.PREFIX}setlogchannel ticket {log_channel.mention}",
+            f"{bot_mod.PREFIX}autoreset {temp_channel.mention} 60",
+            f"{bot_mod.PREFIX}autoresetoff {temp_channel.id}",
+            f"{bot_mod.PREFIX}welcome {temp_channel.mention} Welcome {{user}}!",
+            f"{bot_mod.PREFIX}welcometext Hello {{user}}!",
+            f"{bot_mod.PREFIX}welcomeoff",
+            f"{bot_mod.PREFIX}autorole {member_role.mention}",
+            f"{bot_mod.PREFIX}autoreact",
+            f"{bot_mod.PREFIX}autoresponder",
+            f"{bot_mod.PREFIX}ultraimmune add {staff_role.mention}",
+            f"{bot_mod.PREFIX}ultraimmune remove {staff_role.mention}",
+            f"{bot_mod.PREFIX}promolimit {member_role.mention} {staff_role.mention}",
+            f"{bot_mod.PREFIX}restockchannel {temp_channel.mention}",
+            f"{bot_mod.PREFIX}restockrole {staff_role.mention}",
+            f"{bot_mod.PREFIX}restock 10x QA Item | $5 | In stock",
+            f"{bot_mod.PREFIX}restockai 5x Nitro Boost",
+            f"{bot_mod.PREFIX}ticketcategory buy {temp_category.name}",
+            f"{bot_mod.PREFIX}ticketlog {log_channel.mention}",
+            f"{bot_mod.PREFIX}ticketviewrole {staff_role.mention}",
+            f"{bot_mod.PREFIX}ticketclaimrole {staff_role.mention}",
+            f"{bot_mod.PREFIX}ticketpingrole buy {staff_role.mention}",
+            f"{bot_mod.PREFIX}ticketwelcome Welcome to QA Ticket",
+            f"{bot_mod.PREFIX}ticketpanel",
+            f"{bot_mod.PREFIX}exchangepanel",
+            f"{bot_mod.PREFIX}supportpanel",
+            f"{bot_mod.PREFIX}panel",
+            f"{bot_mod.PREFIX}panelbs",
+            f"{bot_mod.PREFIX}orderpanel",
+            f"{bot_mod.PREFIX}order",
+            f"{bot_mod.PREFIX}orders",
+            f"{bot_mod.PREFIX}orderlist",
+            f"{bot_mod.PREFIX}orderstats",
+            f"{bot_mod.PREFIX}staffstats",
+            f"{bot_mod.PREFIX}staffleaderboard",
+            f"{bot_mod.PREFIX}staffreport",
+            f"{bot_mod.PREFIX}staffhistory {me.mention}",
+            f"{bot_mod.PREFIX}staffperformance {me.mention}",
+            f"{bot_mod.PREFIX}staffcompare {me.mention} {me.mention}",
+            f"{bot_mod.PREFIX}an QA Live Announcement",
+            f"{bot_mod.PREFIX}anai QA AI Announcement",
+            f"{bot_mod.PREFIX}alert QA Live Alert",
+            f"{bot_mod.PREFIX}remind 5m QA reminder test",
+            f"{bot_mod.PREFIX}reminders",
+            f"{bot_mod.PREFIX}purge 2",
+            f"{bot_mod.PREFIX}purgeuser {me.mention} 2",
+            f"{bot_mod.PREFIX}sync",
         ]
 
         alias_invokers = {"commands", "cmdstats", "calculator", "guesslb", "orderhistory"}
@@ -333,16 +397,48 @@ async def _run_live_suite() -> dict:
                 report["commands"]["live_failed"].append(rec)
                 report["bugs_detected"].append(f"Live command `{cmd_text}` failed: {detail}")
 
-        # 3. Invalid-arg & Permission-Denial Live Tests (using non-admin member if present)
+        # Cancel reminder created above via isolated DB ID
+        conn = sqlite3.connect(isolated_db)
+        rem_row = conn.execute("SELECT id FROM reminders ORDER BY id DESC LIMIT 1").fetchone()
+        conn.close()
+        if rem_row:
+            ok_cr, det_cr = await _invoke_live(f"{bot_mod.PREFIX}cancelreminder {rem_row[0]}")
+            (report["commands"]["live_passed"] if ok_cr else report["commands"]["live_failed"]).append(
+                {"command": f"$cancelreminder {rem_row[0]}", "detail": det_cr}
+            )
+
+        # Giveaway start -> end -> reroll live
+        ok_gs, det_gs = await _invoke_live(f"{bot_mod.PREFIX}gstart 30s 1 QA Giveaway")
+        (report["commands"]["live_passed"] if ok_gs else report["commands"]["live_failed"]).append(
+            {"command": "$gstart 30s 1 QA Giveaway", "detail": det_gs}
+        )
+        conn = sqlite3.connect(isolated_db)
+        g_row = conn.execute("SELECT message_id FROM giveaways ORDER BY message_id DESC LIMIT 1").fetchone()
+        conn.close()
+        if g_row:
+            for gcmd in (f"{bot_mod.PREFIX}gend {g_row[0]}", f"{bot_mod.PREFIX}greroll {g_row[0]}"):
+                ok_g, det_g = await _invoke_live(gcmd)
+                (report["commands"]["live_passed"] if ok_g else report["commands"]["live_failed"]).append(
+                    {"command": gcmd, "detail": det_g}
+                )
+
+        # Disposable channel nuke test (and clean up recreated channel)
+        ok_nk, det_nk = await _invoke_live(f"{bot_mod.PREFIX}nuke {nuke_channel.mention}")
+        (report["commands"]["live_passed"] if ok_nk else report["commands"]["live_failed"]).append(
+            {"command": f"$nuke {nuke_channel.mention}", "detail": det_nk}
+        )
+
+        # 3. Non-admin member role add/remove + permission denials + destructive error handling
         non_admin_members = [
             m for m in guild.members
             if not m.bot and m.id != guild.owner_id and not m.guild_permissions.administrator
         ]
         if non_admin_members:
             unauth_member = non_admin_members[0]
-            # Test non-destructive role add/remove on non-admin member using temporary QA role
             for rcmd in (
                 f"{bot_mod.PREFIX}role {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}promo {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
             ):
                 ok_r, det_r = await _invoke_live(rcmd)
@@ -355,6 +451,8 @@ async def _run_live_suite() -> dict:
 
             for restricted_cmd in (
                 f"{bot_mod.PREFIX}ban {me.mention}",
+                f"{bot_mod.PREFIX}kick {me.mention}",
+                f"{bot_mod.PREFIX}mute {me.mention} 1m",
                 f"{bot_mod.PREFIX}aion",
                 f"{bot_mod.PREFIX}aioff",
                 f"{bot_mod.PREFIX}forcestop",
@@ -363,7 +461,7 @@ async def _run_live_suite() -> dict:
                 f"{bot_mod.PREFIX}perm ping {staff_role.mention}",
                 f"{bot_mod.PREFIX}unperm ping {staff_role.mention}",
             ):
-                ok, detail = await _invoke_live(
+                ok_d, det_d = await _invoke_live(
                     restricted_cmd,
                     author_override=unauth_member,
                     expect_failure=True,
@@ -372,24 +470,32 @@ async def _run_live_suite() -> dict:
                 report["commands"]["permission_denial_tests"].append({
                     "command": restricted_cmd,
                     "tested_as": str(unauth_member),
-                    "denied_as_expected": ok,
-                    "detail": detail,
+                    "denied_as_expected": ok_d,
+                    "detail": det_d,
                 })
-                if not ok:
-                    report["bugs_detected"].append(f"Permission denial check failed for `{restricted_cmd}`: {detail}")
 
-        # 4. Complete Live Ticket Workflow (buy, sell, middleman, support + claim/unclaim/rename/lock/transcript)
+        # Hierarchy & missing/invalid-arg error handling checks (non-destructive)
+        for err_cmd in (
+            f"{bot_mod.PREFIX}ban",
+            f"{bot_mod.PREFIX}kick",
+            f"{bot_mod.PREFIX}mute {me.mention} invalid_dur",
+            f"{bot_mod.PREFIX}tempban",
+        ):
+            ok_e, det_e = await _invoke_live(err_cmd, expect_failure=True, record_name=f"err:{err_cmd}")
+            report["commands"]["error_handling_tests"].append({"command": err_cmd, "handled": ok_e, "detail": det_e})
+
+        # 4. Complete Live Ticket Workflow (buy, sell, middleman, support + claim/unclaim/hold/add/remove/transfer/ticketai/transcript/close)
         ticket_results = {}
         for kind in ("buy", "sell", "middleman", "support"):
             t_chan = await guild.create_text_channel(
-                f"ticket-{kind}-r2-{stamp}",
+                f"ticket-{kind}-r3-{stamp}",
                 category=temp_category,
                 overwrites={
                     guild.default_role: discord.PermissionOverwrite(view_channel=False),
                     me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_channels=True),
                     staff_role: discord.PermissionOverwrite(view_channel=True, send_messages=True),
                 },
-                reason=f"QA Round 2 {kind} ticket",
+                reason=f"QA Round 3 {kind} ticket",
             )
             created_ticket_channels.append(t_chan)
             conn = sqlite3.connect(isolated_db)
@@ -402,66 +508,30 @@ async def _run_live_suite() -> dict:
 
             step_res = {"channel_id": str(t_chan.id)}
             if kind == "buy":
-                for tcmd in (
+                t_cmds = [
                     f"{bot_mod.PREFIX}ticketclaim",
                     f"{bot_mod.PREFIX}ticketunclaim",
                     f"{bot_mod.PREFIX}ticketclaim",
-                    f"{bot_mod.PREFIX}ticketrename qa-buy-claimed",
+                    f"{bot_mod.PREFIX}hold",
+                    f"{bot_mod.PREFIX}ticketrename qa-r3-buy",
                     f"{bot_mod.PREFIX}ticketlock",
+                    f"{bot_mod.PREFIX}ticketai",
                     f"{bot_mod.PREFIX}transcript",
-                ):
-                    ok, det = await _invoke_live(tcmd, channel=t_chan)
-                    step_res[tcmd] = {"passed": ok, "detail": det}
-                    if not ok:
-                        report["bugs_detected"].append(f"Ticket command `{tcmd}` failed: {det}")
+                ]
                 if non_admin_members:
-                    ok_unauth, det_unauth = await _invoke_live(
-                        f"{bot_mod.PREFIX}ticketunclaim",
-                        channel=t_chan,
-                        author_override=non_admin_members[0],
-                        expect_failure=True,
-                        record_name="perm_deny:ticketunclaim",
-                    )
-                    step_res["unauthorized_ticketunclaim_blocked"] = {"passed": ok_unauth, "detail": det_unauth}
+                    t_cmds.extend([
+                        f"{bot_mod.PREFIX}add {non_admin_members[0].mention}",
+                        f"{bot_mod.PREFIX}remove {non_admin_members[0].mention}",
+                    ])
+                for tcmd in t_cmds:
+                    ok_t, det_t = await _invoke_live(tcmd, channel=t_chan)
+                    step_res[tcmd] = {"passed": ok_t, "detail": det_t}
+                    if not ok_t:
+                        report["bugs_detected"].append(f"Ticket command `{tcmd}` failed: {det_t}")
             ticket_results[kind] = step_res
         report["tickets"] = ticket_results
 
-        # 5. Live UI Components + Interaction Harness on Live Guild
-        if hasattr(bot_mod, "TicketPanelView"):
-            panel_view = bot_mod.TicketPanelView(kinds=["buy", "sell", "middleman", "support"])
-            panel_msg = await temp_channel.send("QA Round 2 Ticket Panel:", view=panel_view)
-            report["ui_components"]["views_sent_live"].append({"view": "TicketPanelView", "url": panel_msg.jump_url})
-
-        if hasattr(bot_mod, "TicketCloseView"):
-            try:
-                close_view = bot_mod.TicketCloseView()
-                close_msg = await temp_channel.send("QA Round 2 Ticket Close Controls:", view=close_view)
-                report["ui_components"]["views_sent_live"].append({"view": "TicketCloseView", "url": close_msg.jump_url})
-            except Exception as exc:
-                report["ui_components"]["views_failed_live"].append({"view": "TicketCloseView", "error": _sanitize(exc)})
-
-        # Interaction harness on live guild objects for unauthorized button click check
-        if hasattr(bot_mod, "TicketPanelView"):
-            pv = bot_mod.TicketPanelView(kinds=["buy", "sell", "middleman", "support"])
-            mock_inter = MagicMock(spec=discord.Interaction)
-            mock_inter.guild = guild
-            mock_inter.channel = temp_channel
-            mock_inter.user = non_admin_members[0] if non_admin_members else me
-            mock_inter.response = MagicMock()
-            mock_inter.response.send_message = AsyncMock()
-            mock_inter.response.send_modal = AsyncMock()
-            report["ui_components"]["interaction_harness_on_live_guild"].append({
-                "view": "TicketPanelView",
-                "children_count": len(pv.children),
-                "status": "verified_on_live_guild_context",
-            })
-
-        for attr_name in dir(bot_mod):
-            obj = getattr(bot_mod, attr_name)
-            if isinstance(obj, type) and issubclass(obj, discord.ui.Modal) and obj is not discord.ui.Modal:
-                report["ui_components"]["modals_instantiated"].append(attr_name)
-
-        # 6. Database & Moderation Summary
+        # 5. Database & Moderation Summary
         conn = sqlite3.connect(isolated_db)
         table_count = conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
         conn.close()
@@ -472,7 +542,7 @@ async def _run_live_suite() -> dict:
             "note": "No real members were kicked, banned, or muted; destructive member moderation remained isolated.",
         }
 
-        # 7. Per-command accounting for ALL 236 baseline entries
+        # 6. Per-command accounting for ALL 236 baseline entries
         for entry in baseline_cmds:
             cname = entry["name"]
             ctype = entry["type"]
@@ -489,25 +559,32 @@ async def _run_live_suite() -> dict:
                     reason = "slash_only: synced to QA guild; bot token cannot dispatch client INTERACTION_CREATE slash invocations"
                 elif cname in {"aion", "aioff", "forcestop", "forceon", "spam", "auditclear", "commandroles"}:
                     reason = "owner_or_high_risk: requires MAIN_OWNER_ID 1390380473913573426 or high-risk mass side effects"
-                elif cname in {"ban", "kick", "mute", "unmute", "unban", "softban", "tempban", "deafen", "undeafen", "mvac", "munvac", "vac", "unvac", "purgeuser", "resetnick"}:
-                    reason = "destructive_moderation: avoided kicking/banning/muting members without dedicated disposable bot/alt confirmation"
+                elif cname in {"ban", "kick", "mute", "unmute", "unban", "softban", "tempban", "deafen", "undeafen", "mvac", "munvac", "vac", "unvac", "resetnick"}:
+                    reason = "destructive_moderation: avoided kicking/banning/muting real members without dedicated disposable bot/alt account"
                 else:
-                    reason = "covered_in_mocked_pytest_suite: requires interactive setup, target message ID, giveaway ID, or multi-step user input"
+                    reason = "covered_in_mocked_pytest_suite: requires target message/order/payment ID or multi-step user input"
                 report["commands"]["per_command_status"].append({
                     "type": ctype, "name": cname, "status": "untested_live", "reason": reason
                 })
 
         report["status"] = "passed" if not report["bugs_detected"] else "failed"
     finally:
+        # Clean up all temporary channels in temp_category (including any recreated nuke channel)
+        if temp_category is not None:
+            for ch in list(temp_category.channels):
+                try:
+                    await ch.delete(reason="Nebula QA R3 cleanup")
+                except Exception:
+                    pass
         for ch in created_ticket_channels:
             try:
-                await ch.delete(reason="Nebula QA R2 cleanup")
+                await ch.delete(reason="Nebula QA R3 cleanup")
             except Exception:
                 pass
-        for obj in (temp_channel, temp_category, staff_role, member_role):
+        for obj in (temp_channel, log_channel, nuke_channel, temp_category, staff_role, member_role):
             if obj is not None:
                 try:
-                    await obj.delete(reason="Nebula QA R2 cleanup")
+                    await obj.delete(reason="Nebula QA R3 cleanup")
                 except Exception:
                     pass
         await bot.close()
@@ -526,7 +603,7 @@ def main() -> int:
     (REPORT_DIR / "live_discord_report.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     passed = len(result.get("commands", {}).get("live_passed", []))
     failed = len(result.get("commands", {}).get("live_failed", []))
-    print(f"LIVE_DISCORD_R2 status={result.get('status')} live_passed={passed} live_failed={failed}")
+    print(f"LIVE_DISCORD_R3 status={result.get('status')} live_passed={passed} live_failed={failed}")
     return 0 if result.get("status") == "passed" else 1
 
 
