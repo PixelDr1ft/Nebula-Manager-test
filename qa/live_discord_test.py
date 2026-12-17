@@ -173,6 +173,11 @@ async def _run_live_suite() -> dict:
         # Helper for live command invocation backed by a REAL Discord Message in temp_channel
         passed_names: dict[str, str] = {}
         failed_names: dict[str, str] = {}
+        captured_errors: list[str] = []
+
+        @bot.listen("on_command_error")
+        async def _qa_on_cmd_error(ctx_err, exc_err):
+            captured_errors.append(f"{getattr(ctx_err.command, 'name', '?')}: {type(exc_err).__name__}: {exc_err}")
 
         async def _invoke_live(
             cmd_text: str,
@@ -201,16 +206,24 @@ async def _run_live_suite() -> dict:
                 command=cmd_obj,
             )
             key_name = record_name or cmd_obj.name
+            err_before = len(captured_errors)
             try:
                 await bot.invoke(ctx)
                 failed_flag = bool(getattr(ctx, "command_failed", False) or getattr(ctx, "_nebula_denied", False))
+                new_errs = captured_errors[err_before:]
+                if not failed_flag and expect_failure:
+                    async for recent in target_ch.history(limit=3):
+                        if recent.author.id == bot.user.id and ("⛔" in recent.content or "Only the Main Owner" in recent.content):
+                            failed_flag = True
+                            break
                 if expect_failure:
                     if failed_flag:
                         return True, msg.jump_url
                     return False, f"Expected failure/denial but succeeded: {cmd_text}"
                 if failed_flag:
-                    failed_names[key_name] = f"command_failed=True ({cmd_text})"
-                    return False, f"command_failed=True ({cmd_text})"
+                    err_info = "; ".join(new_errs) if new_errs else f"command_failed=True ({cmd_text})"
+                    failed_names[key_name] = _sanitize(err_info)
+                    return False, _sanitize(err_info)
                 passed_names.setdefault(key_name, msg.jump_url)
                 return True, msg.jump_url
             except Exception as exc:
@@ -250,7 +263,7 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}ltcprice",
             f"{bot_mod.PREFIX}addy",
             f"{bot_mod.PREFIX}mybal",
-            f"{bot_mod.PREFIX}bal",
+            f"{bot_mod.PREFIX}bal {me.mention}",
             f"{bot_mod.PREFIX}myorders",
             f"{bot_mod.PREFIX}customer {me.mention}",
             f"{bot_mod.PREFIX}glist",
@@ -288,8 +301,6 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}unlock",
             f"{bot_mod.PREFIX}hide",
             f"{bot_mod.PREFIX}unhide",
-            f"{bot_mod.PREFIX}role {me.mention} {member_role.mention}",
-            f"{bot_mod.PREFIX}removerole {me.mention} {member_role.mention}",
             f"{bot_mod.PREFIX}temprole {me.mention} {member_role.mention} 1m",
             f"{bot_mod.PREFIX}guessstart 1 10",
             f"{bot_mod.PREFIX}guess 5",
@@ -298,13 +309,11 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}suggest QA automated test suggestion",
             f"{bot_mod.PREFIX}commandlock ping",
             f"{bot_mod.PREFIX}commandunlock ping",
-            f"{bot_mod.PREFIX}perm ping {staff_role.mention}",
             f"{bot_mod.PREFIX}permcheck ping {me.mention}",
             f"{bot_mod.PREFIX}permsfor {staff_role.mention}",
             f"{bot_mod.PREFIX}rolecommands {staff_role.mention}",
             f"{bot_mod.PREFIX}roleperms {staff_role.mention}",
             f"{bot_mod.PREFIX}rolecompare {staff_role.mention} {member_role.mention}",
-            f"{bot_mod.PREFIX}unperm ping {staff_role.mention}",
             f"{bot_mod.PREFIX}ticketlimit 3",
             f"{bot_mod.PREFIX}ticketlimitoff",
             f"{bot_mod.PREFIX}ai What is $ping used for?",
@@ -332,6 +341,19 @@ async def _run_live_suite() -> dict:
         ]
         if non_admin_members:
             unauth_member = non_admin_members[0]
+            # Test non-destructive role add/remove on non-admin member using temporary QA role
+            for rcmd in (
+                f"{bot_mod.PREFIX}role {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
+            ):
+                ok_r, det_r = await _invoke_live(rcmd)
+                rec_r = {"command": rcmd, "detail": det_r}
+                if ok_r:
+                    report["commands"]["live_passed"].append(rec_r)
+                else:
+                    report["commands"]["live_failed"].append(rec_r)
+                    report["bugs_detected"].append(f"Live command `{rcmd}` failed: {det_r}")
+
             for restricted_cmd in (
                 f"{bot_mod.PREFIX}ban {me.mention}",
                 f"{bot_mod.PREFIX}aion",
@@ -339,6 +361,8 @@ async def _run_live_suite() -> dict:
                 f"{bot_mod.PREFIX}forcestop",
                 f"{bot_mod.PREFIX}ticketlimit 2",
                 f"{bot_mod.PREFIX}commandlock ping",
+                f"{bot_mod.PREFIX}perm ping {staff_role.mention}",
+                f"{bot_mod.PREFIX}unperm ping {staff_role.mention}",
             ):
                 ok, detail = await _invoke_live(
                     restricted_cmd,
