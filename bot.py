@@ -5435,6 +5435,10 @@ async def notify_order_completed(ctx, order_id: int):
   embed.add_field(name="Completed by", value=staff.mention if staff else f"<@{ctx.author.id}>", inline=True)
   embed.add_field(name="Next step", value="Choose **Create Ticket** to speak privately with your completing staff member, or **No / Cancel** to finish without a ticket.", inline=False)
   embed.set_footer(text="Nebula Shop • Order Follow-up")
+  if getattr(customer, "bot", False):
+    return await ctx.reply(
+      f"✅ Order **#{order_id}** completed (DM skipped for bot customer {customer.mention})."
+    )
   try:
     await customer.send(embed=embed, view=OrderFollowupView(order_id))
     db.execute(
@@ -13264,10 +13268,11 @@ async def guess_number(ctx, guess_input: str):
         ),
         colour=discord.Colour.gold()
       )
-      try:
-        await starter.send(embed=notice)
-      except discord.Forbidden:
-        pass
+      if not getattr(starter, "bot", False):
+        try:
+          await starter.send(embed=notice)
+        except (discord.Forbidden, discord.HTTPException):
+          pass
 
 
 @bot.hybrid_command(name="guesshint", description="Give a hint for the active number game.")

@@ -498,7 +498,6 @@ async def _run_live_suite() -> dict:
             for rcmd in (
                 f"{bot_mod.PREFIX}role {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}demo {unauth_member.mention} {member_role.mention}",
-                f"{bot_mod.PREFIX}fill {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}promo {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
@@ -543,6 +542,7 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}kick",
             f"{bot_mod.PREFIX}mute {me.mention} invalid_dur",
             f"{bot_mod.PREFIX}tempban",
+            f"{bot_mod.PREFIX}fill {me.mention} {member_role.mention}",
         ):
             ok_e, det_e = await _invoke_live(err_cmd, expect_failure=True, record_name=f"err:{err_cmd}")
             report["commands"]["error_handling_tests"].append({"command": err_cmd, "handled": ok_e, "detail": det_e})
