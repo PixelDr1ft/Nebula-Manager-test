@@ -77,7 +77,7 @@ async def _run_live_suite() -> dict:
         baseline_cmds = json.loads(baseline_path.read_text(encoding="utf-8")).get("commands", [])
 
     report: dict = {
-        "round": 3,
+        "round": 4,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "guild_id": str(guild_id),
         "isolated_db": str(isolated_db),
@@ -380,6 +380,9 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}reminders",
             f"{bot_mod.PREFIX}purge 2",
             f"{bot_mod.PREFIX}purgeuser {me.mention} 2",
+            f"{bot_mod.PREFIX}roleaccess {staff_role.mention}",
+            f"{bot_mod.PREFIX}spamstop",
+            f"{bot_mod.PREFIX}tttp",
             f"{bot_mod.PREFIX}sync",
         ]
 
@@ -415,11 +418,69 @@ async def _run_live_suite() -> dict:
         g_row = conn.execute("SELECT message_id FROM giveaways ORDER BY message_id DESC LIMIT 1").fetchone()
         conn.close()
         if g_row:
-            for gcmd in (f"{bot_mod.PREFIX}gend {g_row[0]}", f"{bot_mod.PREFIX}greroll {g_row[0]}"):
+            for gcmd in (
+                f"{bot_mod.PREFIX}gedit {g_row[0]} 2m 2 QA Edited Giveaway",
+                f"{bot_mod.PREFIX}gend {g_row[0]}",
+                f"{bot_mod.PREFIX}greroll {g_row[0]}",
+            ):
                 ok_g, det_g = await _invoke_live(gcmd)
                 (report["commands"]["live_passed"] if ok_g else report["commands"]["live_failed"]).append(
                     {"command": gcmd, "detail": det_g}
                 )
+
+        # Controlled Order & Payment Fixture Tests (isolated shop_orders & shop_payments)
+        conn = sqlite3.connect(isolated_db)
+        cur_o = conn.execute(
+            "INSERT INTO shop_orders (guild_id, customer_id, channel_id, item, budget, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (guild.id, me.id, temp_channel.id, "QA Nitro Fixture", "$10", "Pending", time.time()),
+        )
+        test_order_id = cur_o.lastrowid
+        conn.commit()
+        conn.close()
+
+        for ocmd in (
+            f"{bot_mod.PREFIX}orderinfo {test_order_id}",
+            f"{bot_mod.PREFIX}setorderpriority {test_order_id} high",
+            f"{bot_mod.PREFIX}orderstatus {test_order_id} Processing",
+            f"{bot_mod.PREFIX}paymentadd {test_order_id} 10 USD LTC qa-ref-1",
+            f"{bot_mod.PREFIX}paymenthistory {test_order_id}",
+        ):
+            ok_o, det_o = await _invoke_live(ocmd)
+            (report["commands"]["live_passed"] if ok_o else report["commands"]["live_failed"]).append(
+                {"command": ocmd, "detail": det_o}
+            )
+            if not ok_o:
+                report["bugs_detected"].append(f"Order fixture command `{ocmd}` failed: {det_o}")
+
+        conn = sqlite3.connect(isolated_db)
+        p_row = conn.execute("SELECT id FROM shop_payments WHERE order_id=? ORDER BY id DESC LIMIT 1", (test_order_id,)).fetchone()
+        conn.close()
+        if p_row:
+            ok_pr, det_pr = await _invoke_live(f"{bot_mod.PREFIX}paymentremove {p_row[0]} QA cleanup")
+            (report["commands"]["live_passed"] if ok_pr else report["commands"]["live_failed"]).append(
+                {"command": f"$paymentremove {p_row[0]} QA cleanup", "detail": det_pr}
+            )
+
+        for ocmd2 in (
+            f"{bot_mod.PREFIX}orderdone {test_order_id}",
+            f"{bot_mod.PREFIX}orderfeedback {test_order_id}",
+            f"{bot_mod.PREFIX}ordercancel {test_order_id} QA test cancel",
+        ):
+            ok_o2, det_o2 = await _invoke_live(ocmd2)
+            (report["commands"]["live_passed"] if ok_o2 else report["commands"]["live_failed"]).append(
+                {"command": ocmd2, "detail": det_o2}
+            )
+
+        # Controlled message fixture for reaction role ($rr) and reaction checker ($rc)
+        rx_msg = await temp_channel.send("QA Reaction Fixture Message")
+        for mcmd in (
+            f"{bot_mod.PREFIX}rr {temp_channel.mention} {rx_msg.id} 👍 {member_role.mention}",
+            f"{bot_mod.PREFIX}rc {rx_msg.id}",
+        ):
+            ok_m, det_m = await _invoke_live(mcmd)
+            (report["commands"]["live_passed"] if ok_m else report["commands"]["live_failed"]).append(
+                {"command": mcmd, "detail": det_m}
+            )
 
         # Disposable channel nuke test (and clean up recreated channel)
         ok_nk, det_nk = await _invoke_live(f"{bot_mod.PREFIX}nuke {nuke_channel.mention}")
@@ -436,9 +497,12 @@ async def _run_live_suite() -> dict:
             unauth_member = non_admin_members[0]
             for rcmd in (
                 f"{bot_mod.PREFIX}role {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}demo {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}fill {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}promo {unauth_member.mention} {member_role.mention}",
                 f"{bot_mod.PREFIX}removerole {unauth_member.mention} {member_role.mention}",
+                f"{bot_mod.PREFIX}ttt {me.mention} {unauth_member.mention}",
             ):
                 ok_r, det_r = await _invoke_live(rcmd)
                 rec_r = {"command": rcmd, "detail": det_r}
@@ -521,7 +585,13 @@ async def _run_live_suite() -> dict:
                     t_cmds.extend([
                         f"{bot_mod.PREFIX}add {non_admin_members[0].mention}",
                         f"{bot_mod.PREFIX}remove {non_admin_members[0].mention}",
+                        f"{bot_mod.PREFIX}transfer {non_admin_members[0].mention}",
+                        f"{bot_mod.PREFIX}transfer {me.mention}",
                     ])
+                t_cmds.extend([
+                    f"{bot_mod.PREFIX}close",
+                    f"{bot_mod.PREFIX}cancelclose",
+                ])
                 for tcmd in t_cmds:
                     ok_t, det_t = await _invoke_live(tcmd, channel=t_chan)
                     step_res[tcmd] = {"passed": ok_t, "detail": det_t}
