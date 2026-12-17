@@ -188,8 +188,7 @@ async def _run_live_suite() -> dict:
         ) -> tuple[bool, str]:
             target_ch = channel or temp_channel
             msg = await target_ch.send(cmd_text)
-            if author_override is not None:
-                msg.author = author_override
+            msg.author = author_override if author_override is not None else me
             view = StringView(msg.content)
             if not view.skip_string(bot_mod.PREFIX):
                 return False, f"Prefix not matched: {cmd_text}"

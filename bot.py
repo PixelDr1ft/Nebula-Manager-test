@@ -13141,13 +13141,14 @@ async def guess_start(ctx, minimum: int = 1, maximum: int = 100):
     ),
     colour=discord.Colour.purple()
   )
-  try:
-    await ctx.author.send(embed=secret)
-  except discord.Forbidden:
-    await ctx.send(
-      f"{ctx.author.mention}, I couldn't DM you. Enable server-member DMs to receive the secret number.",
-      allowed_mentions=discord.AllowedMentions(users=True)
-    )
+  if not getattr(ctx.author, "bot", False):
+    try:
+      await ctx.author.send(embed=secret)
+    except (discord.Forbidden, discord.HTTPException):
+      await ctx.send(
+        f"{ctx.author.mention}, I couldn't DM you. Enable server-member DMs to receive the secret number.",
+        allowed_mentions=discord.AllowedMentions(users=True)
+      )
 
 
 @discord.app_commands.describe(guess_input='Enter one number (20) or a range (1-20).')
