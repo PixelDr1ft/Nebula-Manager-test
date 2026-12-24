@@ -77,8 +77,9 @@ async def _run_live_suite() -> dict:
         baseline_cmds = json.loads(baseline_path.read_text(encoding="utf-8")).get("commands", [])
 
     report: dict = {
-        "round": 4,
+        "round": 5,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "completed_utc": None,
         "guild_id": str(guild_id),
         "isolated_db": str(isolated_db),
         "bot_identity": {},
@@ -381,6 +382,11 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}purge 2",
             f"{bot_mod.PREFIX}purgeuser {me.mention} 2",
             f"{bot_mod.PREFIX}roleaccess {staff_role.mention}",
+            f"{bot_mod.PREFIX}stopdmorder",
+            f"{bot_mod.PREFIX}startdmorder",
+            f"{bot_mod.PREFIX}blacklist {me.mention} QA test",
+            f"{bot_mod.PREFIX}unblacklist {me.mention}",
+            f"{bot_mod.PREFIX}steal",
             f"{bot_mod.PREFIX}spamstop",
             f"{bot_mod.PREFIX}tttp",
             f"{bot_mod.PREFIX}sync",
@@ -522,6 +528,17 @@ async def _run_live_suite() -> dict:
                 f"{bot_mod.PREFIX}commandlock ping",
                 f"{bot_mod.PREFIX}perm ping {staff_role.mention}",
                 f"{bot_mod.PREFIX}unperm ping {staff_role.mention}",
+                f"{bot_mod.PREFIX}tttmode normal",
+                f"{bot_mod.PREFIX}stupid QA test",
+                f"{bot_mod.PREFIX}rolemsg QA test",
+                f"{bot_mod.PREFIX}permall add {staff_role.mention}",
+                f"{bot_mod.PREFIX}permclear ping",
+                f"{bot_mod.PREFIX}permreset",
+                f"{bot_mod.PREFIX}prefix !",
+                f"{bot_mod.PREFIX}auditclear confirm",
+                f"{bot_mod.PREFIX}commandroles ping",
+                f"{bot_mod.PREFIX}forceon",
+                f"{bot_mod.PREFIX}spam 1 test",
             ):
                 ok_d, det_d = await _invoke_live(
                     restricted_cmd,
@@ -637,6 +654,7 @@ async def _run_live_suite() -> dict:
                 })
 
         report["status"] = "passed" if not report["bugs_detected"] else "failed"
+        report["completed_utc"] = datetime.now(timezone.utc).isoformat()
     finally:
         # Clean up all temporary channels in temp_category (including any recreated nuke channel)
         if temp_category is not None:
