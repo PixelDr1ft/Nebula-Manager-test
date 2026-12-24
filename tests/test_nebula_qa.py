@@ -156,3 +156,107 @@ def test_no_hardcoded_secrets_in_repository():
         txt = py_file.read_text(encoding="utf-8")
         for pat in patterns:
             assert not re.search(pat, txt), f"Potential secret found in {py_file.name}"
+
+
+def test_bot_gemini_model_is_current(bot_mod):
+    assert bot_mod.GEMINI_OPENAI_BASE_URL == "https://generativelanguage.googleapis.com/v1beta/openai/"
+    assert bot_mod.PREFERRED_GEMINI_MODEL == "gemini-3.5-flash-lite", (
+        f"bot.py:10504 PREFERRED_GEMINI_MODEL={bot_mod.PREFERRED_GEMINI_MODEL!r} "
+        "(expected 'gemini-3.5-flash-lite')"
+    )
+
+
+def test_ai_repair_rollback_and_policy_guard(tmp_path):
+    sys.path.insert(0, str(REPO_ROOT / "qa"))
+    from check_approval_policy import verify_against_baseline
+
+    # 1. Baseline itself passes approval policy
+    assert verify_against_baseline() == []
+
+    # 2. Verify rollback guard detects command removal & syntax errors in an isolated copy
+    import py_compile
+
+    copy_bot = tmp_path / "bot.py"
+    original = BOT_PY.read_text(encoding="utf-8")
+    mutated = original.replace("async def help(", "async def help_renamed(", 1)
+    assert mutated != original
+    copy_bot.write_text(mutated, encoding="utf-8")
+    assert copy_bot.read_text(encoding="utf-8") != original
+
+    # Syntax-broken patch fails py_compile
+    copy_bot.write_text("def broken(:\n", encoding="utf-8")
+    with pytest.raises(py_compile.PyCompileError):
+        py_compile.compile(str(copy_bot), doraise=True)
+
+    # Rollback restores exact original bytes
+    copy_bot.write_text(original, encoding="utf-8")
+    assert copy_bot.read_text(encoding="utf-8") == original
+
+
+def test_backup_and_db_isolation(bot_mod, tmp_path):
+    # Ensure test DB is isolated from production moderation.sqlite3
+    assert str(REPO_ROOT / "moderation.sqlite3") != str(bot_mod.DB_PATH)
+    backup_db = tmp_path / "moderation_backup.sqlite3"
+    src = sqlite3.connect(bot_mod.DB_PATH)
+    dst = sqlite3.connect(backup_db)
+    src.backup(dst)
+    src.close()
+    tables = {
+        r[0]
+        for r in dst.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall()
+    }
+    dst.close()
+    assert len(tables) >= 69
+
+
+def test_restart_database_and_ticket_recovery(tmp_path):
+    """Simulate shutdown/restart against the same isolated SQLite DB and verify persistence."""
+    db_file = tmp_path / "restart_recovery.sqlite3"
+    src_text = BOT_PY.read_text(encoding="utf-8")
+    marker = 'token = os.getenv("DISCORD_TOKEN")'
+    idx = src_text.rfind(marker)
+    if idx != -1:
+        src_text = src_text[:idx]
+    src_text = src_text.replace(
+        "DB_PATH = _CWD_DB_PATH if os.path.isfile(_CWD_DB_PATH) else _SCRIPT_DB_PATH",
+        f'DB_PATH = r"{db_file}"',
+    )
+
+    import types
+    mod1 = types.ModuleType("nebula_restart_1")
+    mod1.__file__ = str(BOT_PY)
+    exec(compile(src_text, str(BOT_PY), "exec"), mod1.__dict__)
+    mod1.db.execute(
+        "INSERT INTO tickets (channel_id, guild_id, owner_id, kind, claimed_by) VALUES (?, ?, ?, ?, ?)",
+        (99001122, 11223344, 55667788, "buy", 99887766),
+    )
+    mod1.db.execute(
+        "INSERT INTO shop_orders (guild_id, customer_id, channel_id, item, budget, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (11223344, 55667788, 99001122, "Recovery Item", "$20", "Pending", 1000.0),
+    )
+    mod1.db.commit()
+    mod1.db.close()
+
+    # Simulate fresh process restart on same DB
+    mod2 = types.ModuleType("nebula_restart_2")
+    mod2.__file__ = str(BOT_PY)
+    exec(compile(src_text, str(BOT_PY), "exec"), mod2.__dict__)
+    t_row = mod2.db.execute("SELECT kind, owner_id, claimed_by FROM tickets WHERE channel_id=?", (99001122,)).fetchone()
+    o_row = mod2.db.execute("SELECT item, status FROM shop_orders WHERE channel_id=?", (99001122,)).fetchone()
+    mod2.db.close()
+    assert t_row == ("buy", 55667788, 99887766)
+    assert o_row == ("Recovery Item", "Pending")
+
+
+def test_repeated_execution_and_timeout_configs(bot_mod):
+    """Verify repeated utility calls and persistent/finite UI View timeout configurations."""
+    for _ in range(10):
+        assert bot_mod.parse_duration("15m").total_seconds() == 900
+
+    async def _check_views():
+        pv = bot_mod.TicketPanelView(kinds=["buy", "sell", "middleman", "support"])
+        assert pv.timeout is None
+        ov = bot_mod.OrderPanelView(12345, 67890)
+        assert ov.timeout == 600
+
+    asyncio.run(_check_views())

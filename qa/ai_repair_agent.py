@@ -22,7 +22,15 @@ sys.path.insert(0, str(REPO_ROOT / "qa"))
 from check_approval_policy import verify_against_baseline  # noqa: E402
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+DEFAULT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
 MAX_ATTEMPTS = 3
+
+
+def _candidate_models() -> list[str]:
+    env_model = (os.getenv("AI_REPAIR_MODEL") or "").strip()
+    if env_model:
+        return [env_model] + [m for m in DEFAULT_MODELS if m != env_model]
+    return list(DEFAULT_MODELS)
 
 
 def _sanitize(text: str) -> str:
@@ -57,9 +65,14 @@ def _extract_relevant_snippets(pytest_log: str) -> str:
 
 
 def check_gemini_api_connectivity() -> int:
-    """Safely verify GEMINI_API_KEY configuration without modifying bot.py or printing secrets."""
+    """Safely verify bot.py's Gemini config & GEMINI_API_KEY without modifying bot.py or printing secrets."""
     api_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-    model = os.getenv("AI_REPAIR_MODEL", "gemini-2.5-flash")
+    bot_text = BOT_PY.read_text(encoding="utf-8")
+    m_model = re.search(r'^PREFERRED_GEMINI_MODEL\s*=\s*"([^"]+)"', bot_text, flags=re.M)
+    m_url = re.search(r'^GEMINI_OPENAI_BASE_URL\s*=\s*"([^"]+)"', bot_text, flags=re.M)
+    bot_model = m_model.group(1) if m_model else _candidate_models()[0]
+    bot_base_url = m_url.group(1) if m_url else GEMINI_BASE_URL
+    models = [bot_model] + [m for m in _candidate_models() if m != bot_model]
     if not api_key:
         msg = "GEMINI_API_KEY secret is missing or empty."
         (REPORT_DIR / "gemini_api_check.md").write_text(
@@ -69,34 +82,41 @@ def check_gemini_api_connectivity() -> int:
         print(msg)
         return 1
 
-    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, OpenAI, RateLimitError
+    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, NotFoundError, OpenAI, RateLimitError
 
-    started = time.perf_counter()
-    try:
-        client = OpenAI(api_key=api_key, base_url=GEMINI_BASE_URL)
-        resp = client.chat.completions.create(
-            model=model,
-            messages=[{"role": "user", "content": "Reply with exactly: OK"}],
-            max_tokens=16,
-            temperature=0.0,
-            timeout=20.0,
-        )
-        elapsed_ms = round((time.perf_counter() - started) * 1000.0, 1)
-        reply = (resp.choices[0].message.content or "").strip() if resp.choices else ""
-        (REPORT_DIR / "gemini_api_check.md").write_text(
-            f"# Gemini API Check\n\n- **Status:** passed\n- **Model:** `{model}`\n- **Latency:** `{elapsed_ms} ms`\n- **Response Preview:** `{_sanitize(reply[:40])}`\n",
-            encoding="utf-8",
-        )
-        print(f"GEMINI_API_CHECK_OK model={model} latency_ms={elapsed_ms}")
-        return 0
-    except (APITimeoutError, AuthenticationError, RateLimitError, APIStatusError, APIConnectionError, Exception) as exc:
-        err = _sanitize(f"{type(exc).__name__}: {exc}")[:240]
-        (REPORT_DIR / "gemini_api_check.md").write_text(
-            f"# Gemini API Check\n\n- **Status:** failed\n- **Model:** `{model}`\n- **Error:** `{err}`\n",
-            encoding="utf-8",
-        )
-        print(f"GEMINI_API_CHECK_FAILED: {err}")
-        return 1
+    client = OpenAI(api_key=api_key, base_url=bot_base_url)
+    last_err = ""
+    for model in models:
+        started = time.perf_counter()
+        try:
+            resp = client.chat.completions.create(
+                model=model,
+                messages=[{"role": "user", "content": "Reply with exactly: OK"}],
+                max_tokens=16,
+                temperature=0.0,
+                timeout=20.0,
+            )
+            elapsed_ms = round((time.perf_counter() - started) * 1000.0, 1)
+            reply = (resp.choices[0].message.content or "").strip() if resp.choices else ""
+            (REPORT_DIR / "gemini_api_check.md").write_text(
+                f"# Gemini API Check\n\n- **Status:** passed\n- **Bot Model Config:** `{bot_model}`\n- **Bot Base URL:** `{bot_base_url}`\n- **Model Used:** `{model}`\n- **Latency:** `{elapsed_ms} ms`\n- **Response Preview:** `{_sanitize(reply[:40])}`\n",
+                encoding="utf-8",
+            )
+            print(f"GEMINI_API_CHECK_OK bot_model={bot_model} model={model} latency_ms={elapsed_ms}")
+            return 0
+        except NotFoundError as exc:
+            last_err = _sanitize(f"{type(exc).__name__} ({model}): {exc}")[:240]
+            continue
+        except (APITimeoutError, AuthenticationError, RateLimitError, APIStatusError, APIConnectionError, Exception) as exc:
+            last_err = _sanitize(f"{type(exc).__name__} ({model}): {exc}")[:240]
+            break
+
+    (REPORT_DIR / "gemini_api_check.md").write_text(
+        f"# Gemini API Check\n\n- **Status:** failed\n- **Models Tried:** `{', '.join(models)}`\n- **Error:** `{last_err}`\n",
+        encoding="utf-8",
+    )
+    print(f"GEMINI_API_CHECK_FAILED: {last_err}")
+    return 1
 
 
 def run_repair() -> int:
@@ -107,9 +127,9 @@ def run_repair() -> int:
         print(msg)
         return 1
 
-    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, OpenAI, RateLimitError
+    from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, NotFoundError, OpenAI, RateLimitError
 
-    model = os.getenv("AI_REPAIR_MODEL", "gemini-2.5-flash")
+    model = _candidate_models()[0]
     client = OpenAI(api_key=api_key, base_url=GEMINI_BASE_URL)
     original_bot = BOT_PY.read_text(encoding="utf-8")
     tried_hashes: set[str] = set()

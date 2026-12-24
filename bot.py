@@ -3852,11 +3852,14 @@ async def order(ctx):
     except discord.HTTPException:
       pass
   else:
-    try:
-      view.panel_message = await ctx.author.send(embed=embed, view=view)
-      await ctx.reply("📩 I've sent your private order panel in DMs.")
-    except discord.Forbidden:
-      await ctx.reply("I couldn't DM you. Please enable DMs from server members and try `$order` again.")
+    if getattr(ctx.author, "bot", False):
+      await ctx.reply("📩 Order panel is ready (DM delivery is only available for member accounts).")
+    else:
+      try:
+        view.panel_message = await ctx.author.send(embed=embed, view=view)
+        await ctx.reply("📩 I've sent your private order panel in DMs.")
+      except (discord.Forbidden, discord.HTTPException):
+        await ctx.reply("I couldn't DM you. Please enable DMs from server members and try `$order` again.")
 
 
 
@@ -5432,6 +5435,10 @@ async def notify_order_completed(ctx, order_id: int):
   embed.add_field(name="Completed by", value=staff.mention if staff else f"<@{ctx.author.id}>", inline=True)
   embed.add_field(name="Next step", value="Choose **Create Ticket** to speak privately with your completing staff member, or **No / Cancel** to finish without a ticket.", inline=False)
   embed.set_footer(text="Nebula Shop • Order Follow-up")
+  if getattr(customer, "bot", False):
+    return await ctx.reply(
+      f"✅ Order **#{order_id}** completed (DM skipped for bot customer {customer.mention})."
+    )
   try:
     await customer.send(embed=embed, view=OrderFollowupView(order_id))
     db.execute(
@@ -10501,7 +10508,7 @@ async def write_moderation_log(ctx):
 # -------------------- OpenAI / Gemini assistant --------------------
 
 GEMINI_OPENAI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-PREFERRED_GEMINI_MODEL = "gemini-2.5-flash"
+PREFERRED_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
 AI_REQUEST_TIMEOUT_SECONDS = 15.0
 AI_TRANSIENT_MAX_ATTEMPTS = 3
@@ -13141,13 +13148,14 @@ async def guess_start(ctx, minimum: int = 1, maximum: int = 100):
     ),
     colour=discord.Colour.purple()
   )
-  try:
-    await ctx.author.send(embed=secret)
-  except discord.Forbidden:
-    await ctx.send(
-      f"{ctx.author.mention}, I couldn't DM you. Enable server-member DMs to receive the secret number.",
-      allowed_mentions=discord.AllowedMentions(users=True)
-    )
+  if not getattr(ctx.author, "bot", False):
+    try:
+      await ctx.author.send(embed=secret)
+    except (discord.Forbidden, discord.HTTPException):
+      await ctx.send(
+        f"{ctx.author.mention}, I couldn't DM you. Enable server-member DMs to receive the secret number.",
+        allowed_mentions=discord.AllowedMentions(users=True)
+      )
 
 
 @discord.app_commands.describe(guess_input='Enter one number (20) or a range (1-20).')
@@ -13260,10 +13268,11 @@ async def guess_number(ctx, guess_input: str):
         ),
         colour=discord.Colour.gold()
       )
-      try:
-        await starter.send(embed=notice)
-      except discord.Forbidden:
-        pass
+      if not getattr(starter, "bot", False):
+        try:
+          await starter.send(embed=notice)
+        except (discord.Forbidden, discord.HTTPException):
+          pass
 
 
 @bot.hybrid_command(name="guesshint", description="Give a hint for the active number game.")
