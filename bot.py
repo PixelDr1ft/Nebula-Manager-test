@@ -3853,7 +3853,7 @@ async def order(ctx):
       pass
   else:
     if getattr(ctx.author, "bot", False):
-      await ctx.reply("📩 Order panel is ready (DM delivery skipped for bot test author).")
+      await ctx.reply("📩 Order panel is ready (DM delivery is only available for member accounts).")
     else:
       try:
         view.panel_message = await ctx.author.send(embed=embed, view=view)

@@ -207,3 +207,56 @@ def test_backup_and_db_isolation(bot_mod, tmp_path):
     }
     dst.close()
     assert len(tables) >= 69
+
+
+def test_restart_database_and_ticket_recovery(tmp_path):
+    """Simulate shutdown/restart against the same isolated SQLite DB and verify persistence."""
+    db_file = tmp_path / "restart_recovery.sqlite3"
+    src_text = BOT_PY.read_text(encoding="utf-8")
+    marker = 'token = os.getenv("DISCORD_TOKEN")'
+    idx = src_text.rfind(marker)
+    if idx != -1:
+        src_text = src_text[:idx]
+    src_text = src_text.replace(
+        "DB_PATH = _CWD_DB_PATH if os.path.isfile(_CWD_DB_PATH) else _SCRIPT_DB_PATH",
+        f'DB_PATH = r"{db_file}"',
+    )
+
+    import types
+    mod1 = types.ModuleType("nebula_restart_1")
+    mod1.__file__ = str(BOT_PY)
+    exec(compile(src_text, str(BOT_PY), "exec"), mod1.__dict__)
+    mod1.db.execute(
+        "INSERT INTO tickets (channel_id, guild_id, owner_id, kind, claimed_by) VALUES (?, ?, ?, ?, ?)",
+        (99001122, 11223344, 55667788, "buy", 99887766),
+    )
+    mod1.db.execute(
+        "INSERT INTO shop_orders (guild_id, customer_id, channel_id, item, budget, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (11223344, 55667788, 99001122, "Recovery Item", "$20", "Pending", 1000.0),
+    )
+    mod1.db.commit()
+    mod1.db.close()
+
+    # Simulate fresh process restart on same DB
+    mod2 = types.ModuleType("nebula_restart_2")
+    mod2.__file__ = str(BOT_PY)
+    exec(compile(src_text, str(BOT_PY), "exec"), mod2.__dict__)
+    t_row = mod2.db.execute("SELECT kind, owner_id, claimed_by FROM tickets WHERE channel_id=?", (99001122,)).fetchone()
+    o_row = mod2.db.execute("SELECT item, status FROM shop_orders WHERE channel_id=?", (99001122,)).fetchone()
+    mod2.db.close()
+    assert t_row == ("buy", 55667788, 99887766)
+    assert o_row == ("Recovery Item", "Pending")
+
+
+def test_repeated_execution_and_timeout_configs(bot_mod):
+    """Verify repeated utility calls and persistent/finite UI View timeout configurations."""
+    for _ in range(10):
+        assert bot_mod.parse_duration("15m").total_seconds() == 900
+
+    async def _check_views():
+        pv = bot_mod.TicketPanelView(kinds=["buy", "sell", "middleman", "support"])
+        assert pv.timeout is None
+        ov = bot_mod.OrderPanelView(12345, 67890)
+        assert ov.timeout == 600
+
+    asyncio.run(_check_views())

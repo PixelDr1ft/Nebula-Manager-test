@@ -77,7 +77,7 @@ async def _run_live_suite() -> dict:
         baseline_cmds = json.loads(baseline_path.read_text(encoding="utf-8")).get("commands", [])
 
     report: dict = {
-        "round": 6,
+        "round": 7,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "completed_utc": None,
         "guild_id": str(guild_id),
@@ -655,11 +655,27 @@ async def _run_live_suite() -> dict:
             ticket_results[kind] = step_res
         report["tickets"] = ticket_results
 
-        # 5. Database & Moderation Summary
+        # 5. Database, Stability & Moderation Summary
+        repeat_results = []
+        for idx_r in range(3):
+            ok_rep, det_rep = await _invoke_live(f"{bot_mod.PREFIX}ping")
+            repeat_results.append({"attempt": idx_r + 1, "passed": ok_rep, "detail": det_rep})
+
         conn = sqlite3.connect(isolated_db)
         table_count = conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
         conn.close()
-        report["database"] = {"isolated_db_tables": table_count, "production_db_untouched": True}
+        # Reconnect to isolated DB to verify persistence across connection close/reopen
+        conn2 = sqlite3.connect(isolated_db)
+        reconnected_tables = conn2.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchone()[0]
+        conn2.close()
+
+        report["stability"] = {
+            "bot_ready": bot.is_ready(),
+            "gateway_latency_ms": round(bot.latency * 1000.0, 1) if bot.latency else None,
+            "repeated_ping_checks": repeat_results,
+            "db_reconnection_tables": reconnected_tables,
+        }
+        report["database"] = {"isolated_db_tables": table_count, "reconnected_tables": reconnected_tables, "production_db_untouched": True}
         report["moderation"] = {
             "disposable_non_admin_test_members": len(non_admin_members),
             "roles_created_cleaned": [staff_role.name, member_role.name],
