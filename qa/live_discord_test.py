@@ -77,7 +77,7 @@ async def _run_live_suite() -> dict:
         baseline_cmds = json.loads(baseline_path.read_text(encoding="utf-8")).get("commands", [])
 
     report: dict = {
-        "round": 5,
+        "round": 6,
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "completed_utc": None,
         "guild_id": str(guild_id),
@@ -319,6 +319,9 @@ async def _run_live_suite() -> dict:
             f"{bot_mod.PREFIX}suggestai Add dark mode support",
             f"{bot_mod.PREFIX}commandlock ping",
             f"{bot_mod.PREFIX}commandunlock ping",
+            f"{bot_mod.PREFIX}commandroles ping",
+            f"{bot_mod.PREFIX}prefix !",
+            f"{bot_mod.PREFIX}prefix $",
             f"{bot_mod.PREFIX}permcheck ping {me.mention}",
             f"{bot_mod.PREFIX}permsfor {staff_role.mention}",
             f"{bot_mod.PREFIX}rolecommands {staff_role.mention}",
@@ -553,6 +556,41 @@ async def _run_live_suite() -> dict:
                     "detail": det_d,
                 })
 
+        # Isolated QA Owner Fixture: temporarily bind MAIN_OWNER_ROLE_ID on in-memory test module to staff_role
+        # (never modifies bot.py or production ownership) so owner-restricted commands run live in QA server.
+        orig_owner_role_id = getattr(bot_mod, "MAIN_OWNER_ROLE_ID", None)
+        await me.add_roles(staff_role, reason="Isolated QA owner fixture for Round 6")
+        bot_mod.MAIN_OWNER_ROLE_ID = staff_role.id
+        try:
+            for owner_cmd in (
+                f"{bot_mod.PREFIX}aioff",
+                f"{bot_mod.PREFIX}aion",
+                f"{bot_mod.PREFIX}forcestop",
+                f"{bot_mod.PREFIX}forceon",
+                f"{bot_mod.PREFIX}perm ping {staff_role.mention}",
+                f"{bot_mod.PREFIX}unperm ping {staff_role.mention}",
+                f"{bot_mod.PREFIX}permall add {staff_role.mention}",
+                f"{bot_mod.PREFIX}permclear ping",
+                f"{bot_mod.PREFIX}permreset",
+                f"{bot_mod.PREFIX}tttmode normal",
+                f"{bot_mod.PREFIX}auditclear confirm",
+                f"{bot_mod.PREFIX}spam 1 QA isolated spam check",
+            ):
+                ok_ow, det_ow = await _invoke_live(owner_cmd)
+                rec_ow = {"command": owner_cmd, "detail": det_ow}
+                if ok_ow:
+                    report["commands"]["live_passed"].append(rec_ow)
+                else:
+                    report["commands"]["live_failed"].append(rec_ow)
+                    report["bugs_detected"].append(f"Owner-fixture command `{owner_cmd}` failed: {det_ow}")
+        finally:
+            if orig_owner_role_id is not None:
+                bot_mod.MAIN_OWNER_ROLE_ID = orig_owner_role_id
+            try:
+                await me.remove_roles(staff_role, reason="Restore QA owner fixture")
+            except Exception:
+                pass
+
         # Hierarchy & missing/invalid-arg error handling checks (non-destructive)
         for err_cmd in (
             f"{bot_mod.PREFIX}ban",
@@ -634,23 +672,21 @@ async def _run_live_suite() -> dict:
             ctype = entry["type"]
             if cname in passed_names:
                 report["commands"]["per_command_status"].append({
-                    "type": ctype, "name": cname, "status": "live_passed", "reason": passed_names[cname]
+                    "type": ctype, "name": cname, "status": "LIVE PASSED", "reason": passed_names[cname]
                 })
             elif cname in failed_names:
                 report["commands"]["per_command_status"].append({
-                    "type": ctype, "name": cname, "status": "live_failed", "reason": failed_names[cname]
+                    "type": ctype, "name": cname, "status": "LIVE FAILED", "reason": failed_names[cname]
                 })
             else:
                 if ctype == "slash":
-                    reason = "slash_only: synced to QA guild; bot token cannot dispatch client INTERACTION_CREATE slash invocations"
-                elif cname in {"aion", "aioff", "forcestop", "forceon", "spam", "auditclear", "commandroles"}:
-                    reason = "owner_or_high_risk: requires MAIN_OWNER_ID 1390380473913573426 or high-risk mass side effects"
+                    reason = "MOCKED ONLY — slash-only command synced to QA guild; bot tokens cannot dispatch client INTERACTION_CREATE slash invocations without an interactive user session"
                 elif cname in {"ban", "kick", "mute", "unmute", "unban", "softban", "tempban", "deafen", "undeafen", "mvac", "munvac", "vac", "unvac", "resetnick"}:
-                    reason = "destructive_moderation: avoided kicking/banning/muting real members without dedicated disposable bot/alt account"
+                    reason = "MOCKED ONLY — destructive member moderation avoided without a second disposable bot/alt target account in QA guild"
                 else:
-                    reason = "covered_in_mocked_pytest_suite: requires target message/order/payment ID or multi-step user input"
+                    reason = "MOCKED ONLY — requires guild.owner_id live author (rolemsg/stupid) or production role ID 1523349331271356450 (fill) or safe member nick target (nick)"
                 report["commands"]["per_command_status"].append({
-                    "type": ctype, "name": cname, "status": "untested_live", "reason": reason
+                    "type": ctype, "name": cname, "status": "MOCKED ONLY", "reason": reason
                 })
 
         report["status"] = "passed" if not report["bugs_detected"] else "failed"
