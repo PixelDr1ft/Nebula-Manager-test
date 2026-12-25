@@ -10719,6 +10719,17 @@ async def _fetch_available_gemini_models(client, client_key: tuple[str, str], ba
           raise AIUserFacingError(
             "⚠️ Gemini API access was denied (HTTP 403). Check your project permissions and `GEMINI_API_KEY`."
           )
+        lowered_err = safe_details.casefold()
+        if "api_key_invalid" in lowered_err or "api key not valid" in lowered_err:
+          raise AIUserFacingError(
+            "⚠️ Gemini API key was rejected as invalid (HTTP 400). Check `GEMINI_API_KEY`."
+          )
+        if "generativelanguage.googleapis.com" in (base_url or ""):
+          print(
+            f"[AI DISCOVERY FALLBACK] status={status_code or type(exc).__name__} "
+            f"falling back to configured model `{PREFERRED_GEMINI_MODEL}`"
+          )
+          return []
         if status_code == 404 or isinstance(exc, NotFoundError):
           raise AIUserFacingError(
             "⚠️ Gemini API endpoint was not found (HTTP 404). Check `OPENAI_BASE_URL` and endpoint configuration."
@@ -10786,6 +10797,17 @@ async def _resolve_gemini_candidate_models(
   explicit_model: str = "",
 ) -> list[str]:
   available = await _fetch_available_gemini_models(client, client_key, base_url)
+  if not available:
+    fallback_list = (
+      [explicit_model]
+      if explicit_model
+      else [PREFERRED_GEMINI_MODEL, "gemini-3.6-flash", "gemini-2.5-flash-lite"]
+    )
+    cached_winner = _ai_resolved_models.get(client_key)
+    if cached_winner and cached_winner not in fallback_list:
+      return [cached_winner] + fallback_list
+    return fallback_list
+
   chat_models = [m for m in available if _is_gemini_chat_model(m)]
   available_map = {m.casefold(): m for m in available}
 
@@ -10817,8 +10839,8 @@ async def _resolve_gemini_candidate_models(
 
 
 async def _prewarm_gemini_models() -> None:
-  gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-  openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+  gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
+  openai_key = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
   api_key = gemini_key or openai_key
   if not api_key:
     return
@@ -11549,8 +11571,8 @@ async def _run_ai_completion(
     if direct_args is not None:
       return await _execute_ai_discord_action(ctx, direct_args)
 
-  gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
-  openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+  gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
+  openai_key = (os.getenv("OPENAI_API_KEY") or "").strip().strip('"').strip("'")
   api_key = gemini_key or openai_key
   if not api_key:
     return "AI is not configured yet. Set the `GEMINI_API_KEY` (or `OPENAI_API_KEY`) environment variable."

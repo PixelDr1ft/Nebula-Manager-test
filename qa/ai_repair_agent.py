@@ -85,6 +85,14 @@ def check_gemini_api_connectivity() -> int:
     from openai import APIConnectionError, APIStatusError, APITimeoutError, AuthenticationError, NotFoundError, OpenAI, RateLimitError
 
     client = OpenAI(api_key=api_key, base_url=bot_base_url)
+    list_status = "ok"
+    try:
+        listed = client.models.list(timeout=15.0)
+        listed_count = len(getattr(listed, "data", listed) or [])
+        list_status = f"ok ({listed_count} models)"
+    except Exception as exc:
+        list_status = _sanitize(f"{type(exc).__name__}: {exc}")[:120]
+
     last_err = ""
     for model in models:
         started = time.perf_counter()
@@ -99,10 +107,10 @@ def check_gemini_api_connectivity() -> int:
             elapsed_ms = round((time.perf_counter() - started) * 1000.0, 1)
             reply = (resp.choices[0].message.content or "").strip() if resp.choices else ""
             (REPORT_DIR / "gemini_api_check.md").write_text(
-                f"# Gemini API Check\n\n- **Status:** passed\n- **Bot Model Config:** `{bot_model}`\n- **Bot Base URL:** `{bot_base_url}`\n- **Model Used:** `{model}`\n- **Latency:** `{elapsed_ms} ms`\n- **Response Preview:** `{_sanitize(reply[:40])}`\n",
+                f"# Gemini API Check\n\n- **Status:** passed\n- **Bot Model Config:** `{bot_model}`\n- **Bot Base URL:** `{bot_base_url}`\n- **Models List:** `{list_status}`\n- **Model Used:** `{model}`\n- **Latency:** `{elapsed_ms} ms`\n- **Response Preview:** `{_sanitize(reply[:40])}`\n",
                 encoding="utf-8",
             )
-            print(f"GEMINI_API_CHECK_OK bot_model={bot_model} model={model} latency_ms={elapsed_ms}")
+            print(f"GEMINI_API_CHECK_OK bot_model={bot_model} model={model} list={list_status} latency_ms={elapsed_ms}")
             return 0
         except NotFoundError as exc:
             last_err = _sanitize(f"{type(exc).__name__} ({model}): {exc}")[:240]
