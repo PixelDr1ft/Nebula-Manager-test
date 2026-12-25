@@ -265,7 +265,6 @@ def test_repeated_execution_and_timeout_configs(bot_mod):
 def test_gemini_discovery_http400_fallback_and_key_redaction(bot_mod):
     """Verify non-key HTTP 400 on models.list falls back to configured model, API_KEY_INVALID fails clearly, and secrets are redacted."""
     from unittest.mock import AsyncMock, MagicMock
-    import httpx
     from openai import BadRequestError
 
     # 1. Secret redaction check
@@ -274,10 +273,14 @@ def test_gemini_discovery_http400_fallback_and_key_redaction(bot_mod):
     assert "sk-FakeKey" not in sanitized
 
     # 2. Non-key HTTP 400 on models.list -> falls back cleanly
-    req = httpx.Request("GET", "https://generativelanguage.googleapis.com/v1beta/openai/models")
-    resp_400 = httpx.Response(400, request=req, json={"error": {"message": "Unsupported model list parameter"}})
+    resp_400 = MagicMock()
+    resp_400.status_code = 400
+    resp_400.headers = {}
+    resp_400.request = MagicMock()
     fake_client = MagicMock()
-    fake_client.models.list = AsyncMock(side_effect=BadRequestError("Bad Request", response=resp_400, body=None))
+    fake_client.models.list = AsyncMock(
+        side_effect=BadRequestError("Bad Request", response=resp_400, body={"error": {"message": "Unsupported model list parameter"}})
+    )
     bot_mod._ai_available_models.clear()
     candidates = asyncio.run(
         bot_mod._resolve_gemini_candidate_models(
@@ -289,8 +292,17 @@ def test_gemini_discovery_http400_fallback_and_key_redaction(bot_mod):
     assert candidates[0] == "gemini-3.5-flash-lite"
 
     # 3. API_KEY_INVALID HTTP 400 -> raises clear AIUserFacingError
-    resp_bad_key = httpx.Response(400, request=req, json={"error": {"status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key."}})
-    fake_client.models.list = AsyncMock(side_effect=BadRequestError("API_KEY_INVALID", response=resp_bad_key, body=None))
+    resp_bad_key = MagicMock()
+    resp_bad_key.status_code = 400
+    resp_bad_key.headers = {}
+    resp_bad_key.request = MagicMock()
+    fake_client.models.list = AsyncMock(
+        side_effect=BadRequestError(
+            "API_KEY_INVALID",
+            response=resp_bad_key,
+            body={"error": {"status": "INVALID_ARGUMENT", "message": "API key not valid. Please pass a valid API key."}},
+        )
+    )
     bot_mod._ai_available_models.clear()
     with pytest.raises(bot_mod.AIUserFacingError) as exc_info:
         asyncio.run(
@@ -307,11 +319,9 @@ def test_gemini_timeout_and_malformed_response_handling(bot_mod):
     """Verify timeouts raise AIUserFacingError cleanly without exposing secrets."""
     from unittest.mock import AsyncMock, MagicMock
     from openai import APITimeoutError
-    import httpx
 
-    req = httpx.Request("GET", "https://generativelanguage.googleapis.com/v1beta/openai/models")
     fake_client = MagicMock()
-    fake_client.models.list = AsyncMock(side_effect=APITimeoutError(request=req))
+    fake_client.models.list = AsyncMock(side_effect=APITimeoutError(request=MagicMock()))
     bot_mod._ai_available_models.clear()
     with pytest.raises(bot_mod.AIUserFacingError) as exc_info:
         asyncio.run(
